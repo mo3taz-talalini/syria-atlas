@@ -296,3 +296,12 @@ svg.map.marks-mid .mark{opacity:0}
   body[data-level="gov"] .kicker{margin:0 0 2px}
   body[data-level="gov"] main{padding-top:6px}
 }
+
+/* phone: the map keeps its names */
+@media (max-width:819px){
+  svg.map text.rg-label{display:none}
+  svg.map text.rg-label.lb-major,
+  svg.map text.rg-label.lb-sel{display:block;font-size:38px;opacity:1;
+    paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
+  svg.map text.rg-label.lb-sel{font-size:44px;font-weight:600}
+}

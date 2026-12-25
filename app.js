@@ -1046,3 +1046,34 @@ document.addEventListener('click', function(ev){
   v.play();
   v.addEventListener('ended', function(){ b.hidden = false; b.textContent = T('ui.views.again'); });
 });
+
+/* On a phone the map's labels were hidden, which left unlabelled shapes.
+   The larger governorates carry their name at phone size; any shape the
+   visitor touches shows its name too, so no shape is anonymous. */
+(function(){
+  var majors = {aleppo:1, hasakah:1, 'deir-ez-zor':1, raqqa:1, homs:1, hama:1, idlib:1, latakia:1};
+  var svg = document.querySelector('svg.map');
+  if (!svg) return;
+  var paths = svg.querySelectorAll('path.rg');
+  var labels = svg.querySelectorAll('text.rg-label');
+  Array.prototype.forEach.call(labels, function(t){
+    var name = (t.textContent || '').trim();
+    for (var i = 0; i < paths.length; i++) {
+      if ((paths[i].getAttribute('aria-label') || '').trim() === name) {
+        var g = paths[i].getAttribute('data-gov');
+        t.setAttribute('data-gov', g);
+        if (majors[g]) t.classList.add('lb-major');
+        break;
+      }
+    }
+  });
+  function sync(){
+    var sel = svg.querySelector('path.rg.is-sel');
+    var g = sel ? sel.getAttribute('data-gov') : null;
+    Array.prototype.forEach.call(labels, function(t){
+      t.classList.toggle('lb-sel', !!g && t.getAttribute('data-gov') === g);
+    });
+  }
+  new MutationObserver(sync).observe(svg, {attributes:true, subtree:true, attributeFilter:['class']});
+  sync();
+})();
