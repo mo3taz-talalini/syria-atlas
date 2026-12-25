@@ -52,6 +52,7 @@
    "ui.no_link",
    "ui.page_title",
    "ui.places",
+   "ui.plate_not_in_build",
    "ui.precision.circa",
    "ui.precision.month",
    "ui.precision.undated",

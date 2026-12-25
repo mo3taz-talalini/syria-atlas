@@ -114,7 +114,8 @@
    "ui.precision.undated": "غير محدد",
    "ui.precision.year": "سنة",
    "ui.precision.month": "شهر",
-   "ui.precision.circa": "نحو"
+   "ui.precision.circa": "نحو",
+   "ui.plate_not_in_build": "الصورة غير مدرجة في هذه النسخة؛ يُعرض سجلّها دون الصورة."
   },
   "en": {
    "ui.choose_gov": "Choose a governorate",
@@ -206,7 +207,8 @@
    "ui.precision.undated": "undated",
    "ui.precision.year": "year",
    "ui.precision.month": "month",
-   "ui.precision.circa": "circa"
+   "ui.precision.circa": "circa",
+   "ui.plate_not_in_build": "The photograph is not included in this build; its record is shown without the image."
   }
  },
  "names": {
