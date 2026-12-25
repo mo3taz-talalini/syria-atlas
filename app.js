@@ -183,18 +183,103 @@
     var el = document.getElementById('level-gov');
     var imgs = imagesOf(g.id);
     var kids = kidsOf(g.id);
+    var hero = imgs[0] || null;
     var rows = kids.map(function(k){
-      return '<li><a href="#/city/' + (k.id ? k.id.replace('city:', '') : gid) + '"><span class="big">' + N(k.id) + '</span>' +
-        '<span class="small">' + (k.level === 'city' ? T('ui.city') : '') + '</span></a></li>';
+      return '<li><a href="#' + (k.level === 'city' ? '/city/' : '/landmark/') + (k.id ? k.id.replace(/^(city|landmark):/, '') : gid) + '">' +
+        '<span class="big">' + N(k.id) + '</span>' +
+        '<span class="small">' + (k.level === 'city' ? T('ui.city') : T('ui.kicker.landmark')) + '</span></a></li>';
     });
-    el.innerHTML = '<div class="gov-head"><div class="gov-titles">' +
-      '<p class="kicker">' + T('ui.governorate') + '</p><h1 class="title">' + N(g.id) + '</h1>' +
-      '</div></div>' +
-      imgs.map(function(i,n){ return fig(i, n === 0); }).join('') +
+    var prov = (g.name_ar_status === 'provisional');
+    var head = '<div class="gov-head"><div class="gov-titles">' +
+      '<p class="kicker">' + T('ui.governorate') + '</p>' +
+      '<h1 class="title">' + N(g.id) + '</h1>' +
+      (prov ? '<p class="prov">' + T('ui.prov_name') + '</p>' : '') +
+      '</div></div>';
+    var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
+    var heroHtml = hero ? '<figure class="hero">' +
+      (hasAsset(hero.tile || hero.local)
+        ? '<img src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '">'
+        : '') +
+      '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
+      '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
+    /* the archive's own geometry, cloned from the national map, cropped to
+       the places this governorate has coordinates for */
+    var geo = geoBlock(String(g.id).replace(/^gov:/, ''), kids);
+    /* plates as a sequence, grouped by what they show */
+    var groups = [], seen = {};
+    groups.push({ id: g.id, imgs: imgs.slice(1) });
+    kids.forEach(function(k){
+      var ks = imagesOf(k.id);
+      if (ks.length) groups.push({ id: k.id, imgs: ks });
+    });
+    var seq = groups.filter(function(gr){ return gr.imgs.length; }).map(function(gr){
+      return '<h2 class="seq-h">' + N(gr.id) + '</h2>' +
+        gr.imgs.map(function(i){ return plate(i, false); }).join('');
+    }).join('');
+    el.innerHTML = head + heroHtml + rec + geo +
+      (seq ? '<h2 class="sec-h">' + T('ui.plates_title') + '</h2>' + seq : '') +
       nextList(rows, kids.length ? T('ui.into_gov') : '') +
       (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
       limitsBlock(g.id, true) +
       '<p class="alt"><a href="#/index/' + g.site_id + '">' + T('ui.gov_index') + ' ←</a></p>';
+    Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
+  }
+
+  /* a small locator built from the national map's own shapes and marks:
+     nothing here is drawn from an invented coordinate */
+  function geoBlock(gid, kids){
+    var src = document.querySelector('svg.map');
+    if (!src) return '';
+    var shape = src.querySelector('path.rg[data-gov="' + gid + '"]');
+    var marks = src.querySelectorAll('g.mark[data-gov="' + gid + '"]');
+    if (!shape || !marks.length) return '';
+    var pts = [];
+    var coord = {};
+    (D.places || []).forEach(function(pl){
+      var a = (pl.assertions || []).filter(function(x){ return x.id === pl.used; })[0] || (pl.assertions || [])[0];
+      if (a && typeof a.lat === 'number') coord[pl.entity] = a.lat.toFixed(4) + ', ' + a.lon.toFixed(4);
+    });
+    Array.prototype.forEach.call(marks, function(m){
+      var c = m.querySelector('.mk-dot');
+      if (c) {
+        var href = m.getAttribute('data-href') || '';
+        var ent = href.replace(/^#\//, '').replace(/\//, ':');
+        pts.push({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'),
+          label: (m.getAttribute('aria-label') || ''), href: href, coord: coord[ent] || '' });
+      }
+    });
+    if (!pts.length) return '';
+    var xs = pts.map(function(p){ return p.x; }), ys = pts.map(function(p){ return p.y; });
+    var pad = 26;
+    var bb = null;
+    try { bb = shape.getBBox(); } catch (e) { bb = null; }
+    var x0 = Math.min.apply(null, xs.concat(bb ? [bb.x] : [])) - pad;
+    var x1 = Math.max.apply(null, xs.concat(bb ? [bb.x + bb.width] : [])) + pad;
+    var y0 = Math.min.apply(null, ys.concat(bb ? [bb.y] : [])) - pad;
+    var y1 = Math.max.apply(null, ys.concat(bb ? [bb.y + bb.height] : [])) + pad;
+    var w = Math.max(x1 - x0, 120), h = Math.max(y1 - y0, 120);
+    /* numbered marks and a numbered list beside the map: at this zoom the
+       names collide with each other and with the coastline, the numbers do not */
+    var dots = pts.map(function(p, i){
+      return '<a href="' + (p.href || '#') + '"><circle class="gp" cx="' + p.x + '" cy="' + p.y + '" r="7"/>' +
+        '<text class="gn" x="' + p.x + '" y="' + (p.y + 3.6) + '">' + (i + 1) + '</text></a>';
+    }).join('');
+    /* the one documented relation: drawn as a leader to an open ring, because
+       the archive gives a distance and a direction, not a coordinate */
+    var ug = pts.filter(function(p){ return /أوغاريت|Ugarit/i.test(p.label); })[0];
+    var rel = '';
+    if (ug) {
+      rel = '<line class="rel-l" x1="' + ug.x + '" y1="' + ug.y + '" x2="' + (ug.x - 26) + '" y2="' + (ug.y - 16) + '"/>' +
+        '<circle class="rel-o" cx="' + (ug.x - 26) + '" cy="' + (ug.y - 16) + '" r="5"/>';
+    }
+    return '<section class="geo"><h2 class="sec-h">' + T('ui.geo_title') + '</h2>' +
+      '<div class="geo-grid"><svg class="loc" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="' + T('ui.geo_title') + '">' +
+      '<path class="loc-shape" d="' + shape.getAttribute('d') + '"/>' + rel + dots + '</svg>' +
+      '<div class="geo-txt"><p class="geo-lead">' + T('ui.geo_lead') + '</p>' +
+      '<ul class="geo-list">' + pts.map(function(p, i){ return '<li><span class="geo-n">' + (i + 1) + '</span><a href="' + (p.href || '#') + '">' + p.label + '</a>' +
+        (p.coord ? '<span class="geo-c" dir="ltr">' + p.coord + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+      (rel ? '<p class="rel-note"><span class="rel-sw"></span>' + T('ui.rel_lead') + '</p><p class="rel-sub">' + T('ui.no_coords') + '</p>' : '') +
+      '</div></div></section>';
   }
 
   function provTag(e){
@@ -371,8 +456,14 @@
         return '<li id="' + srcKey(x.id) + '">' +
           '<p class="limit-main">' + (shown || record) + '</p>' +
           (shown ? '<p class="limit-detail">' + record + '</p>' : '') +
-          /* consequence is an English field on the record; it prints only on a page in that language */
-          (x.consequence && I18N && I18N.current() !== 'ar' ? '<p class="cons">' + x.consequence + '</p>' : '') + '</li>';
+          /* the consequence prints in the page's own language: the Arabic
+             sentence where the archive holds one, the English field where it
+             does not. Two limits carry none in either language, by ruling. */
+          ((function(){
+             var ar = I18N && I18N.current() === 'ar';
+             var txt = ar ? (x.consequence_ar || '') : (x.consequence || '');
+             return txt ? '<p class="cons">' + txt + '</p>' : '';
+           })()) + '</li>';
       }).join('') + '</ul></section>';
   }
 
@@ -616,8 +707,18 @@
       ]);
       ready.then(function(){
         setTimeout(function(){
-          langMask.classList.remove('vis');
-          setTimeout(function(){ langMask.classList.remove('on'); switching = false; }, 180);
+          if (langMask) langMask.classList.remove('vis');
+          /* the veil must never be removed by a transition completing: reduced
+             motion, a background tab or a dropped frame would leave the reader
+             behind it. Take the node out on a timer whatever the transition did. */
+          setTimeout(function(){
+            if (langMask){
+              langMask.classList.remove('on', 'vis');
+              if (langMask.parentNode) langMask.parentNode.removeChild(langMask);
+              langMask = null;
+            }
+            switching = false;
+          }, 260);
         }, 70);
       });
     }, 190);
