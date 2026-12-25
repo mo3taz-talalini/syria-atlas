@@ -93,6 +93,11 @@
    "ui.unknown",
    "ui.unknowns",
    "ui.unverified",
+   "ui.views.again",
+   "ui.views.first",
+   "ui.views.play",
+   "ui.views.range_note",
+   "ui.views.second",
    "unit.m"
   ],
   "entities": [
