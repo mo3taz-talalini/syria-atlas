@@ -163,7 +163,7 @@
   function fig(i, first){
     if (!hasAsset(i.tile || i.local)) return '<figure class="fig-record"><figcaption>' + recordPlate(i) + '</figcaption></figure>';
     var src = 'assets/' + (i.tile || i.local);
-    var cap = NI(i.id, 'caption') ? '<p class="cap">' + NI(i.id, 'caption') + '</p>' : '';
+    var cap = capOf(i) ? '<p class="cap">' + capOf(i) + '</p>' : '';
     return '<figure class="plate' + (first ? ' is-first' : '') + '">' +
       '<img src="' + src + '" alt="' + (NI(i.id, 'name') || '') + '" data-band="' + (i.band || 'centre') + '" ' +
       (i.w ? 'width="' + i.w + '" height="' + i.h + '" ' : '') + 'decoding="async" loading="lazy">' +
@@ -187,7 +187,9 @@
       return '<li><a href="#/city/' + (k.id ? k.id.replace('city:', '') : gid) + '"><span class="big">' + N(k.id) + '</span>' +
         '<span class="small">' + (k.level === 'city' ? T('ui.city') : '') + '</span></a></li>';
     });
-    el.innerHTML = '<p class="kicker">' + T('ui.governorate') + '</p><h1 class="title">' + N(g.id) + '</h1>' +
+    el.innerHTML = '<div class="gov-head"><div class="gov-titles">' +
+      '<p class="kicker">' + T('ui.governorate') + '</p><h1 class="title">' + N(g.id) + '</h1>' +
+      '</div></div>' +
       imgs.map(function(i,n){ return fig(i, n === 0); }).join('') +
       nextList(rows, kids.length ? T('ui.into_gov') : '') +
       (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
@@ -291,7 +293,7 @@
       '<img src="' + src + '" alt="' + (NI(i.id, 'name') || '') + '" data-band="' + (i.band || 'centre') + '" ' +
       (i.w ? 'width="' + i.w + '" height="' + i.h + '" ' : '') + 'decoding="async" loading="lazy">' +
       '<figcaption><p class="nm">' + (NI(i.id, 'name') || '') + '</p>' +
-      (NI(i.id, 'caption') ? '<p class="cap">' + NI(i.id, 'caption') + '</p>' : '') +
+      (capOf(i) ? '<p class="cap">' + capOf(i) + '</p>' : '') +
       (i.caption_note ? '<p class="capnote">' + i.caption_note + '</p>' : '') +
       '<p class="cr">' + creditLine(i) + '</p>' + record(i) + '</figcaption></figure>';
   }
@@ -415,6 +417,55 @@
     return '<h2 class="ah">' + T('ui.spatial_relation') + '</h2><ul class="rels">' + out.join('') + '</ul>';
   }
 
+
+  /* A film exists only where the archive holds two dated views of the same
+     subject. Its dates and credits come from those two records, never from
+     the filename: Qalat's earlier view is recorded as a range, not a year. */
+  var VIEWS = {
+    'landmark:qalat-salah-ed-din': { poster: 'films/qalat-1934-2006-poster.jpg',
+      src: 'films/qalat-1934-2006.mp4', a: 'img:qalat-matson-1934', b: 'img:qalat-general-2006' },
+    'landmark:ugarit': { poster: 'films/ugarit-1987-2006-poster.jpg',
+      src: 'films/ugarit-1987-2006.mp4', a: 'img:ugarit-general-1987', b: 'img:ugarit-general-2006' },
+    'landmark:bosra-theatre': { poster: 'films/bosra-1938-2010-poster.jpg',
+      src: 'films/bosra-1938-2010.mp4', a: 'img:bosra-1938-matson', b: 'img:bosra-exterior-2010' }
+  };
+
+  /* A date is printed in the shape the record gives it: a range stays a range,
+     a year stays a year, and a month or a day is spelled in the reader's
+     language rather than left as an ISO fragment. */
+  function fmtDate(d){
+    if (!d) return '';
+    var loc = langCode() === 'ar' ? 'ar' : 'en';
+    var m;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d))) {
+      try { return new Intl.DateTimeFormat(loc, {day:'numeric',month:'long',year:'numeric'})
+        .format(new Date(Date.UTC(+m[1], +m[2]-1, +m[3]))); } catch(e){ return d; }
+    }
+    if ((m = /^(\d{4})-(\d{2})$/.exec(d))) {
+      try { return new Intl.DateTimeFormat(loc, {month:'long',year:'numeric'})
+        .format(new Date(Date.UTC(+m[1], +m[2]-1, 1))); } catch(e){ return d; }
+    }
+    return d;
+  }
+
+  function viewsBlock(lid){
+    var f = VIEWS[lid]; if (!f) return '';
+    var a = D.images.filter(function(i){ return i.id === f.a; })[0],
+        b = f.b ? D.images.filter(function(i){ return i.id === f.b; })[0] : null;
+    var da = a ? fmtDate(a.date || '') : '', db = b ? fmtDate(b.date || '') : '';
+    var range = /\d{4}-\d{4}/.test(a ? (a.date || '') : '');
+    return '<figure class="cut">' +
+      '<video class="cut-v" poster="' + f.poster + '" preload="none" muted playsinline ' +
+      'width="1280" height="800"><source src="' + f.src + '" type="video/mp4"></video>' +
+      '<button class="cut-play" type="button">' + T('ui.views.play') + '</button>' +
+      '<figcaption><span class="cut-cap">' + N(lid) + '</span>' +
+      '<span class="cut-dates"><span>' + T('ui.views.first') + ': ' + da + '</span>' +
+      '<span>' + T('ui.views.second') + ': ' + db + '</span></span>' +
+      '<span class="cut-cr">' + (a ? creditLine(a) : '') + (b ? ' · ' + creditLine(b) : '') + '</span>' +
+      (range ? '<p class="cut-note">' + T('ui.views.range_note') + '</p>' : '') +
+      '</figcaption></figure>';
+  }
+
   function renderLandmark(lid){
     var l = E[lid];
     if (!l) return;
@@ -431,7 +482,9 @@
       (lede ? '<p class="lede">' + lede.text_ar + '</p>' : '') +
       (lede ? srcList(lede.sources) : '') +
       containmentBlock(l) +
-      imagesOf(l.id).map(function(i,n){ return plate(i, n === 0); }).join('') + secs.join('') +
+      (function(){ var im = imagesOf(l.id), views = viewsBlock(l.id);
+        if (views) return views + im.slice(1).map(function(i){ return plate(i, false); }).join('');
+        return im.map(function(i,n){ return plate(i, n === 0); }).join(''); })() + secs.join('') +
       locationBlock(l) + limitsBlock(l.id) + apparatus(all, l.id);
   }
 
@@ -982,3 +1035,14 @@
   hydrateShell();
   route();
 })();
+
+/* films: no autoplay, no loop, no sound; plays once when asked */
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('.cut-play') : null;
+  if (!b) return;
+  var v = b.parentNode.querySelector('.cut-v');
+  if (!v) return;
+  b.hidden = true;
+  v.play();
+  v.addEventListener('ended', function(){ b.hidden = false; b.textContent = T('ui.views.again'); });
+});
