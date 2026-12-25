@@ -515,6 +515,9 @@
         if (views) return views + im.slice(1).map(function(i){ return plate(i, false); }).join('');
         return im.map(function(i,n){ return plate(i, n === 0); }).join(''); })() + secs.join('') +
       locationBlock(l) + limitsBlock(l.id) + apparatus(all, l.id);
+    /* marks are numbered in reading order, so a missing number always
+       means a missing source and never a rendering slip */
+    Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
   }
 
   function section(s, relation){
@@ -1083,6 +1086,7 @@ document.addEventListener('click', function(ev){
 (function(){
   var majors = {aleppo:1, hasakah:1, 'deir-ez-zor':1, raqqa:1, homs:1, hama:1, idlib:1, latakia:1};
   function labelize(){
+   try {
     var svg = document.querySelector('svg.map');
     if (!svg) return false;
     var paths = svg.querySelectorAll('path.rg');
@@ -1091,18 +1095,31 @@ document.addEventListener('click', function(ev){
     if (!labels.length) return false;
     Array.prototype.forEach.call(labels, function(t){
       if (t.getAttribute('data-gov')) return;
-      var name = (t.textContent || '').trim();
-      for (var i = 0; i < paths.length; i++) {
-        if ((paths[i].getAttribute('aria-label') || '').trim() === name) {
-          var g = paths[i].getAttribute('data-gov');
-          t.setAttribute('data-gov', g);
-          if (majors[g]) t.classList.add('lb-major');
-          break;
+      /* the label follows its own shape in the document, so the shape is the
+         authority for which governorate it is. Matching on the printed name
+         broke in English, where the label has already been translated by the
+         time this runs. */
+      var g = null, n = t.previousElementSibling;
+      while (n && !g) {
+        if (n.tagName && n.tagName.toLowerCase() === 'path' && n.getAttribute('data-gov')) g = n.getAttribute('data-gov');
+        n = n.previousElementSibling;
+      }
+      if (!g) {
+        var name = (t.textContent || '').trim();
+        for (var i = 0; i < paths.length; i++) {
+          if ((paths[i].getAttribute('aria-label') || '').trim() === name) { g = paths[i].getAttribute('data-gov'); break; }
         }
       }
+      if (!g) return;
+      t.setAttribute('data-gov', g);
+      if (majors[g]) t.classList.add('lb-major');
     });
     sync();
     return true;
+   } catch (e) {
+    if (window.console && console.error) console.error('labelize failed', e);
+    return false;
+   }
   }
   function sync(){
     var svg = document.querySelector('svg.map');
