@@ -260,3 +260,12 @@ svg.map.marks-mid .mark{opacity:0}
   .plate.is-press img{transition:none}
   .mark{transition:none}
 }
+
+/* A plate whose file is not in the build: the record, sized for text, in the
+   same place and with the same rules as the photograph it stands for. */
+.plate-record{border-block:1px solid var(--rule);padding:20px 0;margin:26px 0;max-width:62ch}
+.plate-record .nm{font-family:var(--font-display);font-size:clamp(20px,3vw,26px);line-height:1.4;margin:0 0 6px}
+.plate-record .cap{color:var(--ink-muted);margin:0 0 10px;font-size:15px}
+.plate-record .cr{font-size:12px;color:var(--ink-muted);margin:0}
+.plate-note{font-size:11px;color:var(--ink-muted);opacity:.75;margin:8px 0 0}
+.fig-record figcaption{border-block:1px solid var(--rule);padding:16px 0;margin:22px 0}

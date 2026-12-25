@@ -9,6 +9,20 @@
   function T(key, vars){ return I18N ? I18N.T(key, vars) : key; }
   function N(id){ return I18N ? I18N.N(id) : (E[id] ? E[id].name_ar : ''); }
   function NI(id, field){ return I18N ? I18N.NI(id, field) : ''; }
+  /* A plate is an <img> only when the file is in the build. No manifest means
+     assume present; an empty manifest means nothing ships and the record shows. */
+  function hasAsset(f){ var m = window.ASSET_MANIFEST; return !m || m.indexOf(f) >= 0; }
+  function capOf(i){
+    var n = (NI(i.id,'name')||'').trim(), c = (NI(i.id,'caption')||'').trim();
+    var norm = function(x){ return x.replace(/[\s.،؛]+$/,''); };
+    return (c && norm(c) !== norm(n)) ? c : '';
+  }
+  function recordPlate(i){
+    return '<p class="nm">' + (NI(i.id,'name')||'') + '</p>' +
+      (capOf(i) ? '<p class="cap">' + capOf(i) + '</p>' : '') +
+      '<p class="cr">' + creditLine(i) + '</p>' +
+      '<p class="plate-note">' + T('ui.plate_not_in_build') + '</p>';
+  }
   function NV(id){ return I18N ? I18N.NV(id) : ''; }
   function NL(id){ return I18N ? I18N.NL(id) : ''; }
   function NP(id){ return (I18N && I18N.NP) ? I18N.NP(id) : ''; }
@@ -147,6 +161,7 @@
   function kidsOf(id){ return (D.children[id] || []).map(function(k){ return E[k]; }).filter(Boolean); }
 
   function fig(i, first){
+    if (!hasAsset(i.tile || i.local)) return '<figure class="fig-record"><figcaption>' + recordPlate(i) + '</figcaption></figure>';
     var src = 'assets/' + (i.tile || i.local);
     var cap = NI(i.id, 'caption') ? '<p class="cap">' + NI(i.id, 'caption') + '</p>' : '';
     return '<figure class="plate' + (first ? ' is-first' : '') + '">' +
@@ -270,6 +285,7 @@
   }
 
   function plate(i, first){
+    if (!hasAsset(i.tile || i.local)) return '<div class="plate-record">' + recordPlate(i) + '</div>';
     var src = 'assets/' + (i.tile || i.local);
     return '<figure class="plate' + (first ? ' is-first' : '') + '" id="' + srcKey(i.id) + '">' +
       '<img src="' + src + '" alt="' + (NI(i.id, 'name') || '') + '" data-band="' + (i.band || 'centre') + '" ' +
