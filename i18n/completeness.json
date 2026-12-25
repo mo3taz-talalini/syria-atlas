@@ -1,0 +1,78 @@
+{
+ "ar": {
+  "percent": 100,
+  "strings": {
+   "have": 90,
+   "of": 90,
+   "missing": []
+  },
+  "entities": {
+   "have": 36,
+   "of": 36,
+   "missing": []
+  },
+  "images": {
+   "have": 43,
+   "of": 43,
+   "missing": []
+  },
+  "limits": {
+   "have": 7,
+   "of": 7,
+   "missing": []
+  },
+  "claims": {
+   "have": 25,
+   "of": 25,
+   "missing": []
+  },
+  "places": {
+   "have": 8,
+   "of": 8,
+   "missing": []
+  },
+  "relations": {
+   "have": 2,
+   "of": 2,
+   "missing": []
+  }
+ },
+ "en": {
+  "percent": 100,
+  "strings": {
+   "have": 90,
+   "of": 90,
+   "missing": []
+  },
+  "entities": {
+   "have": 36,
+   "of": 36,
+   "missing": []
+  },
+  "images": {
+   "have": 43,
+   "of": 43,
+   "missing": []
+  },
+  "limits": {
+   "have": 7,
+   "of": 7,
+   "missing": []
+  },
+  "claims": {
+   "have": 25,
+   "of": 25,
+   "missing": []
+  },
+  "places": {
+   "have": 8,
+   "of": 8,
+   "missing": []
+  },
+  "relations": {
+   "have": 2,
+   "of": 2,
+   "missing": []
+  }
+ }
+}
