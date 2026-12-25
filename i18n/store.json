@@ -121,7 +121,14 @@
    "ui.views.first": "المشهد الأول",
    "ui.views.second": "المشهد الثاني",
    "ui.views.range_note": "المشهد الأول مؤرَّخ في الأرشيف بنطاق لا بسنة واحدة، فالتاريخان أعلاه نطاق وسنة.",
-   "ui.source_mark": "المصدر"
+   "ui.source_mark": "المصدر",
+   "ui.prov_name": "اسم مؤقت",
+   "ui.name_undocumented": "اسم المحافظة مسجَّل مؤقتاً، ولا يحمل مصدراً موثَّقاً بعد.",
+   "ui.geo_title": "الموضع",
+   "ui.geo_lead": "المواضع المسجَّلة في الأرشيف، بإحداثياتها ومصادرها.",
+   "ui.rel_lead": "علاقة موثَّقة: أوغاريت على مقربة من ميناء البيدا، على نحو ٨٠٠ متر، بحسب المصدر.",
+   "ui.no_coords": "الخليج نفسه لا إحداثيات مسجَّلة له؛ الدائرة المفتوحة تعني موضعاً غير محدَّد.",
+   "ui.plates_title": "الصور"
   },
   "en": {
    "ui.choose_gov": "Choose a governorate",
@@ -220,7 +227,14 @@
    "ui.views.first": "Earlier view",
    "ui.views.second": "Later view",
    "ui.views.range_note": "The earlier view is dated to a range in the archive, not to a single year, so the two dates above are a range and a year.",
-   "ui.source_mark": "Source"
+   "ui.source_mark": "Source",
+   "ui.prov_name": "provisional name",
+   "ui.name_undocumented": "The governorate name is recorded as provisional and carries no documented source yet.",
+   "ui.geo_title": "Where it is",
+   "ui.geo_lead": "The positions the archive holds, with their coordinates and sources.",
+   "ui.rel_lead": "A documented relation: Ugarit lies about 800 metres from Minet el-Beida, as the source states.",
+   "ui.no_coords": "The cove itself has no recorded coordinate; the open ring marks a position not established.",
+   "ui.plates_title": "The photographs"
   }
  },
  "names": {

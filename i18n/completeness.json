@@ -2,8 +2,8 @@
  "ar": {
   "percent": 100,
   "strings": {
-   "have": 97,
-   "of": 97,
+   "have": 104,
+   "of": 104,
    "missing": []
   },
   "entities": {
@@ -40,8 +40,8 @@
  "en": {
   "percent": 100,
   "strings": {
-   "have": 97,
-   "of": 97,
+   "have": 104,
+   "of": 104,
    "missing": []
   },
   "entities": {
