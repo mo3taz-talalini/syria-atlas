@@ -125,10 +125,14 @@
    "ui.prov_name": "اسم مؤقت",
    "ui.name_undocumented": "اسم المحافظة مسجَّل مؤقتاً، ولا يحمل مصدراً موثَّقاً بعد.",
    "ui.geo_title": "الموضع",
-   "ui.geo_lead": "المواضع المسجَّلة في الأرشيف، بإحداثياتها ومصادرها.",
+   "ui.geo_lead": "المواضع المسجّلة في الأرشيف، بإحداثياتها ودقّتها ومصادرها.",
    "ui.rel_lead": "علاقة موثَّقة: أوغاريت على مقربة من ميناء البيدا، على نحو ٨٠٠ متر، بحسب المصدر.",
    "ui.no_coords": "الخليج نفسه لا إحداثيات مسجَّلة له؛ الدائرة المفتوحة تعني موضعاً غير محدَّد.",
-   "ui.plates_title": "الصور"
+   "ui.plates_title": "الصور",
+   "ui.claims_none": "لا يحمل هذا الفرع أيّ ادّعاء توثيقي منشور يستوفي شروط الإثبات. وما تعرضه هذه الصفحة يتعلّق بالأسماء والمواضع والصور وحدود المعرفة، ولا يوثّق بذاته سرداً تاريخياً أو جغرافياً للمحافظة.",
+   "ui.acc": "±",
+   "ui.absent": "لا ترد قيمة لهذا الحقل في السجل",
+   "ui.desc_absent": "لا يتوفر وصف مصاحب في السجل"
   },
   "en": {
    "ui.choose_gov": "Choose a governorate",
@@ -231,10 +235,14 @@
    "ui.prov_name": "provisional name",
    "ui.name_undocumented": "The governorate name is recorded as provisional and carries no documented source yet.",
    "ui.geo_title": "Where it is",
-   "ui.geo_lead": "The positions the archive holds, with their coordinates and sources.",
+   "ui.geo_lead": "The positions the archive holds, with their coordinates, their accuracy and their sources.",
    "ui.rel_lead": "A documented relation: Ugarit lies about 800 metres from Minet el-Beida, as the source states.",
    "ui.no_coords": "The cove itself has no recorded coordinate; the open ring marks a position not established.",
-   "ui.plates_title": "The photographs"
+   "ui.plates_title": "The photographs",
+   "ui.claims_none": "This branch holds no published documentary claim that meets the conditions of proof. What this page shows concerns names, places, photographs and the limits of knowledge; it does not by itself document a historical or geographical account of the governorate.",
+   "ui.acc": "±",
+   "ui.absent": "no value for this field in the record",
+   "ui.desc_absent": "no accompanying description in the record"
   }
  },
  "names": {
