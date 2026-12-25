@@ -120,7 +120,8 @@
    "ui.views.again": "أعِد العرض",
    "ui.views.first": "المشهد الأول",
    "ui.views.second": "المشهد الثاني",
-   "ui.views.range_note": "المشهد الأول مؤرَّخ في الأرشيف بنطاق لا بسنة واحدة، فالتاريخان أعلاه نطاق وسنة."
+   "ui.views.range_note": "المشهد الأول مؤرَّخ في الأرشيف بنطاق لا بسنة واحدة، فالتاريخان أعلاه نطاق وسنة.",
+   "ui.source_mark": "المصدر"
   },
   "en": {
    "ui.choose_gov": "Choose a governorate",
@@ -218,7 +219,8 @@
    "ui.views.again": "Show again",
    "ui.views.first": "Earlier view",
    "ui.views.second": "Later view",
-   "ui.views.range_note": "The earlier view is dated to a range in the archive, not to a single year, so the two dates above are a range and a year."
+   "ui.views.range_note": "The earlier view is dated to a range in the archive, not to a single year, so the two dates above are a range and a year.",
+   "ui.source_mark": "Source"
   }
  },
  "names": {
