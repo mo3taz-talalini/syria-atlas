@@ -1,0 +1,507 @@
+{
+ "meta": {
+  "source": "ar",
+  "languages": [
+   {
+    "code": "ar",
+    "name": "العربية",
+    "dir": "rtl",
+    "font": {
+     "ui": "'IBM Plex Sans Arabic',system-ui,sans-serif",
+     "display": "Amiri,'Amiri Fallback',serif"
+    }
+   },
+   {
+    "code": "en",
+    "name": "English",
+    "dir": "ltr",
+    "font": {
+     "ui": "'IBM Plex Sans Arabic',system-ui,sans-serif",
+     "display": "Amiri,'Amiri Fallback',serif"
+    },
+    "preview": true
+   }
+  ]
+ },
+ "strings": {
+  "ar": {
+   "ui.choose_gov": "اختر محافظة",
+   "ui.city": "مدينة",
+   "ui.governorate": "محافظة",
+   "ui.into_gov": "إلى داخل المحافظة",
+   "ui.landmarks": "المعالم",
+   "ui.end_gov": "تتوقف الرحلة عند هذه المحافظة: لم يوثّق الأرشيف بعد مدنها ومعالمها.",
+   "ui.end_city": "تتوقف الرحلة عند هذه المدينة: لم يوثّق الأرشيف بعد معالمها.",
+   "ui.gov_index": "فهرس أماكن المحافظة",
+   "ui.provisional": "صيغة عرض معتمدة — التهجئة غير محققة معجمياً",
+   "ui.sources": "المصادر:",
+   "ui.date_basis.unverified": "أساس التاريخ غير متحقق",
+   "ui.date_basis.exif_desc": "الوصف المصاحب وبيانات EXIF",
+   "ui.date_basis.exif": "بيانات EXIF",
+   "ui.date_basis.desc": "الوصف المصاحب",
+   "ui.row.subject": "العنصر المصوَّر",
+   "ui.row.maker": "المصوّر",
+   "ui.row.holder": "جهة الحفظ المادي",
+   "ui.row.repo": "المستودع الرقمي",
+   "ui.row.rights": "الترخيص",
+   "ui.row.date": "تاريخ الالتقاط",
+   "ui.row.ref": "الرقم المرجعي",
+   "ui.row.dims": "الأبعاد الأصلية",
+   "ui.row.processing": "المعالجة",
+   "ui.row.collection": "المجموعة",
+   "ui.row.identification": "أساس التحديد",
+   "ui.row.source_record": "سجل المصدر",
+   "ui.unknown": "غير معروف",
+   "ui.unverified": "غير متحقق",
+   "ui.unavailable": "غير متوفر",
+   "ui.undated": "غير محدد",
+   "ui.tag.documented_association": "ارتباط موثّق",
+   "ui.tag.unreferenced": "بلا مرجع",
+   "ui.tag.year": "سنة",
+   "ui.record": "السجل",
+   "ui.no_link": "لا رابط",
+   "ui.accessed": "الاطلاع:",
+   "ui.held": "محفوظ",
+   "ui.unheld": "غير محفوظ",
+   "ui.records": "السجلات",
+   "ui.unknowns": "ما لا يعرفه الأرشيف",
+   "ui.limits": "حدود المعرفة",
+   "ui.location": "الموضع",
+   "ui.col.source": "المصدر",
+   "ui.col.method": "الطريقة",
+   "ui.col.coords": "الإحداثيات",
+   "ui.col.accuracy": "الدقة",
+   "ui.method.osm": "مركز المساحة المرسومة",
+   "ui.method.published": "الإحداثيات المنشورة",
+   "ui.basis_choice": "أساس الاختيار",
+   "ui.record_location": "سجل المواقع",
+   "ui.basis_relation": "أساس العلاقة",
+   "ui.spatial_relation": "العلاقة المكانية",
+   "ui.pred.contains": "يحتوي",
+   "ui.pred.contains_landmark": "يحتوي المعلم",
+   "ui.pred.contained_by": "داخل",
+   "ui.pred.adjacent": "على مقربة من",
+   "ui.kicker.landmark": "معلم",
+   "ui.kicker.index": "فهرس الأماكن",
+   "ui.places": "الأماكن",
+   "ui.night_mode": "الوضع الليلي",
+   "ui.day_mode": "الوضع النهاري",
+   "ui.close": "إغلاق",
+   "ui.prev": "السابق",
+   "ui.next": "التالي",
+   "ui.syria": "سوريا",
+   "ui.relation_note": "كيان موثّق مستقل، تربطه بالمعلم علاقة احتواء.",
+   "tpl.enter": "ادخل إلى {name}",
+   "tpl.credit": "التصوير: {maker} | المستودع الرقمي: {repo} | الترخيص: {rights}",
+   "tpl.credit_collection": "التصوير: {maker} | المجموعة: {collection} | المستودع الرقمي: {repo} | الترخيص: {rights}",
+   "tpl.separation": "المسافة بين الوضعين: {distance}",
+   "tpl.count_places": "{n} من الأماكن في الأرشيف",
+   "tpl.unknowns.nocap": "صور بلا تعليق: {n} من {total}",
+   "tpl.unknowns.noholder": "جهة حفظ مادي غير متحققة: {n} من {total}",
+   "tpl.unknowns.unheld": "مصادر مذكورة غير محفوظة: {n}",
+   "unit.m": "{n} م",
+   "ui.list_sep": "، ",
+   "ui.page_title": "سوريا — الخريطة",
+   "ui.crumbs_label": "الموضع",
+   "ui.language": "اللغة",
+   "ui.map_label": "خريطة المحافظات، اختر محافظة",
+   "ui.enter_button": "ادخل",
+   "ui.arrow": "←",
+   "ui.to_map": "إلى الخريطة",
+   "ui.boundaries": "الحدود: geoBoundaries (Open) SYR ADM1، الأمم المتحدة، CC BY 3.0 IGO",
+   "ui.theme_follow": "الوضع حسب النظام",
+   "ui.date_not_stated": "تاريخ الالتقاط غير محدد",
+   "ui.precision.undated": "غير محدد",
+   "ui.precision.year": "سنة",
+   "ui.precision.month": "شهر",
+   "ui.precision.circa": "نحو"
+  },
+  "en": {
+   "ui.choose_gov": "Choose a governorate",
+   "ui.city": "City",
+   "ui.governorate": "Governorate",
+   "ui.into_gov": "Into the governorate",
+   "ui.landmarks": "Landmarks",
+   "ui.end_gov": "The journey stops at this governorate: the archive has not yet documented its cities and landmarks.",
+   "ui.end_city": "The journey stops at this city: the archive has not yet documented its landmarks.",
+   "ui.provisional": "Approved display form — spelling not established against a gazetteer",
+   "ui.sources": "Sources:",
+   "ui.date_basis.unverified": "Date basis not established",
+   "ui.date_basis.exif_desc": "Accompanying description and EXIF data",
+   "ui.date_basis.exif": "EXIF data",
+   "ui.date_basis.desc": "Accompanying description",
+   "ui.row.subject": "Photographed item",
+   "ui.row.maker": "Photographer",
+   "ui.row.holder": "Physical holding",
+   "ui.row.repo": "Digital repository",
+   "ui.row.rights": "Licence",
+   "ui.row.date": "Capture date",
+   "ui.row.ref": "Reference number",
+   "ui.row.dims": "Original dimensions",
+   "ui.row.processing": "Processing",
+   "ui.row.collection": "Collection",
+   "ui.row.identification": "Basis for identification",
+   "ui.row.source_record": "Source record",
+   "ui.unknown": "Unknown",
+   "ui.unverified": "Not established",
+   "ui.unavailable": "Unavailable",
+   "ui.undated": "Unspecified",
+   "ui.tag.documented_association": "Documented association",
+   "ui.tag.unreferenced": "No reference",
+   "ui.tag.year": "Year",
+   "ui.record": "Record",
+   "ui.no_link": "No link",
+   "ui.accessed": "Accessed:",
+   "ui.held": "Retained",
+   "ui.unheld": "Not retained",
+   "ui.records": "Records",
+   "ui.unknowns": "What the archive does not know",
+   "ui.limits": "Limits of the available evidence",
+   "ui.method.osm": "Centre of the mapped area",
+   "ui.method.published": "Published coordinates",
+   "ui.basis_choice": "Basis for selection",
+   "ui.record_location": "Place locations record",
+   "ui.basis_relation": "Basis for the relationship",
+   "ui.spatial_relation": "Spatial relationship",
+   "ui.pred.contains": "contains",
+   "ui.pred.contains_landmark": "the landmark contains",
+   "ui.pred.contained_by": "inside",
+   "ui.pred.adjacent": "near",
+   "ui.kicker.landmark": "Landmark",
+   "ui.kicker.index": "Places index",
+   "ui.places": "Places",
+   "ui.night_mode": "Night mode",
+   "ui.day_mode": "Day mode",
+   "ui.syria": "Syria",
+   "ui.relation_note": "A separately documented entity, linked to the landmark by a containment relationship.",
+   "ui.gov_index": "Governorate places index",
+   "ui.location": "Location",
+   "ui.col.source": "Source",
+   "ui.col.method": "Method",
+   "ui.col.coords": "Coordinates",
+   "ui.col.accuracy": "Accuracy",
+   "ui.close": "Close",
+   "ui.prev": "Previous",
+   "ui.next": "Next",
+   "tpl.enter": "Enter {name}",
+   "tpl.credit": "Photographer: {maker} | Digital repository: {repo} | Licence: {rights}",
+   "tpl.credit_collection": "Photographer: {maker} | Collection: {collection} | Digital repository: {repo} | Licence: {rights}",
+   "tpl.separation": "Distance between the two positions: {distance}",
+   "tpl.count_places": "{n} of the archive’s places",
+   "tpl.unknowns.nocap": "Images without a caption: {n} of {total}",
+   "tpl.unknowns.noholder": "Physical holding institution not established: {n} of {total}",
+   "tpl.unknowns.unheld": "Sources cited but not held: {n}",
+   "unit.m": "{n} m",
+   "ui.list_sep": ", ",
+   "ui.page_title": "Syria — the map",
+   "ui.crumbs_label": "Location",
+   "ui.language": "Language",
+   "ui.map_label": "Map of the governorates, choose a governorate",
+   "ui.enter_button": "Enter",
+   "ui.arrow": "→",
+   "ui.to_map": "To the map",
+   "ui.boundaries": "Boundaries: geoBoundaries (Open) SYR ADM1, United Nations, CC BY 3.0 IGO",
+   "ui.theme_follow": "Theme follows the system",
+   "ui.date_not_stated": "capture date not established",
+   "ui.precision.undated": "undated",
+   "ui.precision.year": "year",
+   "ui.precision.month": "month",
+   "ui.precision.circa": "circa"
+  }
+ },
+ "names": {
+  "en": {
+   "gov:latakia": "Latakia",
+   "city:latakia": "City of Latakia",
+   "gov:damascus": "Damascus",
+   "gov:rif-dimashq": "Rif Dimashq",
+   "gov:aleppo": "Aleppo",
+   "gov:homs": "Homs",
+   "gov:hama": "Hama",
+   "gov:tartus": "Tartus",
+   "gov:idlib": "Idlib",
+   "gov:raqqa": "Raqqa",
+   "gov:deir-ez-zor": "Deir ez-Zor",
+   "gov:hasakah": "Al-Hasakah",
+   "gov:daraa": "Daraa",
+   "gov:suwayda": "As-Suwayda",
+   "gov:quneitra": "Quneitra",
+   "city:aleppo": "City of Aleppo",
+   "city:bosra": "Bosra",
+   "city:jableh": "Jableh",
+   "landmark:aleppo-citadel": "Citadel of Aleppo",
+   "struct:citadel-entrance": "The Entrance and Stone Bridge",
+   "struct:citadel-walls": "Walls, Towers and Moat",
+   "struct:citadel-temple": "Remains of the Ancient Temple",
+   "struct:citadel-palace": "The Royal Complex and Ayyubid Palace",
+   "struct:citadel-throne-hall": "Mamluk Throne Hall",
+   "landmark:bosra-theatre": "Roman Theatre of Bosra",
+   "struct:bosra-cavea": "Cavea (Seating Area)",
+   "struct:bosra-scaenae": "Stage Building (Scaenae Frons)",
+   "struct:bosra-fortress": "Fortifications Surrounding the Theatre",
+   "landmark:ugarit": "Ugarit",
+   "struct:ugarit-royal-palace": "Royal Palace of Ugarit",
+   "struct:ugarit-baal-temple": "Temple of Baal at Ugarit",
+   "struct:ugarit-dagan-temple": "Temple of Dagan at Ugarit",
+   "struct:ugarit-fortifications": "Ugarit Fortifications",
+   "struct:minet-el-beida": "Minet el-Beida",
+   "landmark:qalat-salah-ed-din": "Citadel of Salah al-Din",
+   "area:aleppo-old-city": "Old City of Aleppo"
+  }
+ },
+ "images": {
+  "en": {
+   "img:gov-latakia": {
+    "name": "The rocky shoreline of Latakia and its coastal terraces",
+    "caption": "The rocky shoreline of Latakia and its coastal terraces."
+   },
+   "img:ugarit-general-1987": {
+    "name": "Ugarit: general view",
+    "caption": "The remains of the site's stone buildings, 1987.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:ugarit-general-2006": {
+    "name": "Ugarit: view from within the site",
+    "caption": "A general view of the remains inside the site, 2006.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:ugarit-wall-2008": {
+    "name": "Fortification wall and postern",
+    "caption": "Part of the fortification wall, with a narrow entrance (a postern) and a stone slope, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:ugarit-view-1993": {
+    "name": "Ugarit: general view",
+    "caption": "The remains of the site, with a modern building visible behind them, 1993.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-matson-1934": {
+    "name": "The castle on its rocky summit",
+    "caption": "The castle on a rocky summit surrounded by valleys; photograph from the Matson collection, between 1934 and 1939.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-distance-2008": {
+    "name": "The castle from a distance",
+    "caption": "The castle seen from a distance, with the walls extending beyond the main defensive complex, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-general-2006": {
+    "name": "The Citadel of Salah Ed-Din: general view",
+    "caption": "A general view of the castle from below, 2006.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-donjon-2008": {
+    "name": "The keep (donjon)",
+    "caption": "The keep (donjon), the castle's largest tower, with an arched entrance, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-ditch-2008": {
+    "name": "The moat cut into the rock",
+    "caption": "The moat on the eastern side of the castle, with the keep on its upper edge, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-mosque-2008": {
+    "name": "A stone detail in the castle mosque",
+    "caption": "A carved stone detail in the castle mosque from the Ayyubid period, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:qalat-entrance-2008": {
+    "name": "The wall at the entrance",
+    "caption": "The wall and steps at the castle entrance, 2008.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:latakia-roundabout-2017": {
+    "name": "Al-Ziraa Roundabout",
+    "caption": "Al-Ziraa Roundabout in Latakia, with Al-Alma Hotel in the background, 2017.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:latakia-corniche-2025": {
+    "name": "Fshifish Beach on the Corniche",
+    "caption": "Fshifish Beach on the Latakia Corniche, 2025.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:jableh-harbour-2007": {
+    "name": "Jableh Harbour",
+    "caption": "The port of Jableh and its fishing boats, 2007.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:jableh-old-quarter-2010": {
+    "name": "Jableh Old Quarter",
+    "caption": "An arched alley in Jableh's old quarter, 2010.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-bridge": {
+    "name": "The arched stone bridge",
+    "caption": "The stone bridge leading to the main entrance of the Citadel of Aleppo, one of the elements of the defensive entrance complex.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-outer-gateway": {
+    "name": "The outer gate of the citadel",
+    "caption": "The outer gate seen from the bridge side, with the dome and minaret of the Great Mosque behind it in the city view.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-wall": {
+    "name": "The defensive wall and its towers",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-tower-ditch": {
+    "name": "The tower overlooking the moat",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-excavation": {
+    "name": "Building layers at the excavation",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-orthostats": {
+    "name": "Carved basalt stones",
+    "caption": "Carved basalt stones laid in rows in the floor of the excavation area.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-palace-courtyard": {
+    "name": "The courtyard of the Ayyubid palace and the iwan",
+    "caption": "The courtyard, the iwan and the basin at the centre of the palace complex.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-palace-portal": {
+    "name": "The historic portal of the Ayyubid palace",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-throne-hall": {
+    "name": "The Mamluk throne hall from inside",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:citadel-throne-ceiling": {
+    "name": "The painted ceiling of the throne hall",
+    "caption": "Painted ceiling decoration inside the Mamluk throne hall.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:gov-damascus": {
+    "name": "The city of Damascus from the slope of Jabal Qasioun"
+   },
+   "img:gov-rif-dimashq": {
+    "name": "Maaloula and its terraced buildings at the foot of the rock cliff"
+   },
+   "img:gov-quneitra": {
+    "name": "The plain of Khan Arnabah, with the town on the horizon"
+   },
+   "img:gov-daraa": {
+    "name": "The stone ruins of Bosra, the basalt wall and the standing columns"
+   },
+   "img:gov-suwayda": {
+    "name": "Basalt columns standing on a stone platform at Qanawat"
+   },
+   "img:gov-homs": {
+    "name": "Krak des Chevaliers and its round towers above the hills"
+   },
+   "img:gov-hama": {
+    "name": "The norias of Hama, the stone wall and the domed building"
+   },
+   "img:gov-tartus": {
+    "name": "The harbour front of Arwad and the boats moored at the quay"
+   },
+   "img:gov-idlib": {
+    "name": "The stone ruins of Serjilla and the exposed buildings"
+   },
+   "img:gov-aleppo": {
+    "name": "The covered souq of Aleppo, its stone arcades and the cloth shops"
+   },
+   "img:gov-raqqa": {
+    "name": "The ruins of Qasr al-Banat and its stone facade in the open plain"
+   },
+   "img:gov-deir-ez-zor": {
+    "name": "The Euphrates at Deir ez-Zor and its green banks"
+   },
+   "img:gov-hasakah": {
+    "name": "Sukkara castle and the remains of its stone fortifications on the hill"
+   },
+   "img:bosra-cavea-0510": {
+    "name": "The seating area",
+    "caption": "A photograph documenting the cavea, the seating area, of the Roman theatre at Bosra.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:bosra-scaenae-0572": {
+    "name": "The stage building",
+    "caption": "A photograph documenting the facade of the stage building, the scaenae frons, of the Roman theatre at Bosra.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:bosra-exterior-2010": {
+    "name": "The theatre from outside",
+    "caption": "A photograph documenting the Roman theatre at Bosra.",
+    "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:bosra-1938-matson": {
+    "name": "The theatre inside the fortifications",
+    "caption": "A historical photograph documenting the Roman theatre at Bosra inside the castle, following the description in the Library of Congress record.",
+    "crop": "Full frame, at the original aspect ratio"
+   }
+  }
+ },
+ "limits": {
+  "en": {
+   "limit:post-2011-condition": "The sources collected for this branch contain no institutional statement about the condition of either site after 2011. Their condition is therefore undocumented within these sources; neither continued survival nor damage is confirmed.",
+   "limit:ugarit-boundary": "The archaeological boundaries of Ugarit have not been mapped. The source gives the site's area as approximately 27 hectares, while the OSM area covers approximately 20.1 hectares of the excavated core. Neither is a cadastral boundary. The archive therefore records a point and a mapped area, but does not establish a polygon as the site's boundary.",
+   "limit:jableh-imagery": "Two photographs of Jableh passed verification: the harbour in 2007 and an alley in the old quarter in 2010. Other images were rejected: a hazy landscape that could not be linked to the town, a 500-pixel file of an unidentified alley, and composite images. Visual coverage of the town therefore remains limited; no image was used merely to fill the gap.",
+   "limit:jableh-documentation": "One documentary claim about the Roman theatre at Gabala is retained for Jableh. None of the sources collected describes the town itself, so the city entity carries no description specific to the town.",
+   "limit:entity-types": "The archive has two entity types, geographic and structure, and has no type for a harbour or archaeological site. Minet el-Beida is a place, not a built structure, so it was recorded geographically at the “area” level, the closest type supported by the model. Its identifier retains the prefix under which it was first entered, so its identity does not change silently. No new type was added because that would change a model that had passed the previous stages.",
+   "limit:coordinate-matching": "Attempts to match coordinates failed and are preserved as such: the Arabic search for “Citadel of Saladin” returned the Cairo Citadel and two streets in Riyadh, not the Syrian castle, which was found under its English name; the search for “Qal'at Salah ad-Din” returned Assur in Iraq, and “Château de Saladin” returned a palace in Switzerland. The Arabic search for “Latakia” returned residential streets in Riyadh, so the city's location was taken from Wikidata rather than from a map landmark. The Ras Shamra node (572530384) is the village, not the site; the site is area 145167629.",
+   "limit:refused-images": "Images were opened and rejected, with the reason recorded in each case: Ugarit acropolis 3961 (the photographer says nothing is visible; the frame shows shrubs and an opening); royal palace 3914 (the photographer says they could not identify the hall or courtyard); Temple of Dagon 3970 (a photograph of an information sign at the site, not the temple); Temple of Baal 3966 (ruins on the acropolis in which no temple can be identified); aerial Ebla image 22917 (a vertical aerial photograph from 1936 in which the mound cannot be identified); Latakia 2024 image (the file description gives another location, while the frame shows a sea cliff with rubbish); Jableh 2012 view (hazy, 800×600, and not linkable to the town); al-Hara al-Tahtaniyya 2012 (500×375, an unidentified alley); and the composite Latakia image (a montage made from many photographs by many hands)."
+  }
+ },
+ "visitor": {
+  "ar": {
+   "limit:refused-images": "لم تُعتمد بعض الصور المقترحة للإدراج في الأرشيف ضمن المواد المعروضة.",
+   "limit:coordinate-matching": "لم يتمكن الأرشيف من التحقق من مطابقة بعض الإحداثيات للمواقع التي نُسبت إليها."
+  },
+  "en": {
+   "limit:refused-images": "Some of the images proposed for the archive were not approved for display.",
+   "limit:coordinate-matching": "The archive could not verify that some coordinates match the sites they are attributed to."
+  }
+ },
+ "claims": {
+  "en": {
+   "claim:citadel-lede": "The Citadel of Aleppo is a historic fortress standing on a mound in the heart of the old city. Its remains show that the site was in use from the third millennium BC, and reveal building layers from different periods. It contains defensive walls and towers, the remains of an ancient temple, religious structures, a palace complex, a bath house, and the Mamluk throne hall. What stands on the citadel today is not a building of one period, but a set of witnesses that document how the site and its uses changed across successive periods.",
+   "claim:sec01-title": "The entrance and the stone bridge",
+   "claim:sec01-intro": "The start of the route into the citadel: the main entrance, the bridge, and the fortified gate. This is the best point for understanding how the citadel connected to the city.",
+   "claim:sec02-title": "The walls, the towers and the moat",
+   "claim:sec02-intro": "The citadel is enclosed by fortifications that include walls, towers and a moat. The photographs show some elements of this defensive system as they survive on the site.",
+   "claim:sec03-title": "Remains of the ancient temple",
+   "claim:sec04-title": "The royal complex and the Ayyubid palace",
+   "claim:sec04-intro": "The palace complex contains a courtyard, an iwan and a basin, along with other architectural elements within the citadel.",
+   "claim:sec05-title": "The Mamluk throne hall",
+   "claim:sec05-intro": "The hall and the courtyard leading to it, showing the architectural and decorative elements documented in the restoration records.",
+   "claim:citadel-bridge-name": "The arched stone bridge",
+   "claim:citadel-bridge-caption": "The stone bridge leading to the main entrance of the Citadel of Aleppo, one of the elements of the defensive entrance complex.",
+   "claim:citadel-outer-gateway-name": "The outer gate of the citadel",
+   "claim:citadel-outer-gateway-caption": "The outer gate seen from the bridge side, with the dome and minaret of the Great Mosque behind it in the city view.",
+   "claim:citadel-wall-name": "The defensive wall and its towers",
+   "claim:citadel-tower-ditch-name": "The tower overlooking the moat",
+   "claim:citadel-excavation-name": "Building layers at the excavation",
+   "claim:citadel-orthostats-name": "Carved basalt stones",
+   "claim:citadel-orthostats-caption": "Carved basalt stones laid in rows in the floor of the excavation area.",
+   "claim:citadel-palace-courtyard-name": "The courtyard of the Ayyubid palace and the iwan",
+   "claim:citadel-palace-courtyard-caption": "The courtyard, the iwan and the basin at the centre of the palace complex.",
+   "claim:citadel-palace-portal-name": "The historic portal of the Ayyubid palace",
+   "claim:citadel-throne-hall-name": "The Mamluk throne hall from inside",
+   "claim:citadel-throne-ceiling-name": "The painted ceiling of the throne hall",
+   "claim:citadel-throne-ceiling-caption": "Painted ceiling decoration inside the Mamluk throne hall."
+  }
+ },
+ "places": {
+  "en": {
+   "landmark:aleppo-citadel": "The centre of the drawn footprint describes the mound the citadel stands on; the published point differs from it by about 42 m, a distance of less than one pixel on the national map (one unit on the map is about 0.6 km).",
+   "city:aleppo": "The only attribution available for the city.",
+   "landmark:bosra-theatre": "The centre of the drawn footprint describes the theatre itself; the published point has no attribution and differs from it by about 16 m, a distance of less than one pixel on the national map.",
+   "city:bosra": "The drawn city node falls on the town; the published value is rounded to a precision of about 1.9 km and differs from it by about 378 m.",
+   "landmark:ugarit": "The drawn footprint is the site itself, and its centre is used; the published point differs from it by about 76 m, which is within the same pixel on the national map (one unit is about 0.6 km), so the two attributions agree at the map's scale. The drawn footprint covers about 20 hectares while the source states that the site is about 27 hectares, and no boundary is drawn from either figure.",
+   "landmark:qalat-salah-ed-din": "The drawn wall encloses the citadel, so its centre describes the fortified area; the published point differs from it by about 255 m, which is still inside the wall. The two attributions do not agree at a finer scale, and the disagreement is kept rather than averaged.",
+   "city:latakia": "The only attribution available for the city's position.",
+   "city:jableh": "The only attribution available for the town's position; it is a single point, so its accuracy is coarse by nature and claims nothing more."
+  }
+ },
+ "relations": {
+  "en": {
+   "rel:bosra-fortress-contains-theatre": "UNESCO describes the theatre as merged into later fortifications that formed a defensive castle, and the Library of Congress describes a photograph from 1938 as 'the theatre inside the castle'. Both establish containment, not structural dependency.",
+   "rel:ugarit-adjacent-minet-el-beida": "The source places the tell about 800 m from the bay of Minet el-Beida, where the main port of Ugarit lay. The relation records adjacency alone; that the bay was the site of the port is recorded by a phrase on the bay itself, not by a hierarchy between the two entities."
+  }
+ }
+}
