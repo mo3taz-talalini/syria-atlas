@@ -391,3 +391,10 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
   html[data-theme="night"] body[data-mode="focus"] .rg.is-sel{
     fill:rgba(232,224,204,.5);stroke:#E8E0CC;stroke-width:2.6}
 }
+.claims-note{font-size:13.5px;line-height:1.8;color:var(--ink-2);max-width:66ch;margin:16px 0 0;
+  padding:12px 14px;border:1px solid var(--rule);border-radius:2px}
+.geo-acc{color:var(--ink-muted);font-size:11px;white-space:nowrap}
+.mk-lead{stroke:var(--accent);stroke-width:.8;opacity:.7}
+.mk-true{fill:var(--accent);opacity:.9}
+.geo-c{display:inline-flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.cap.is-absent{color:var(--ink-muted);font-style:normal;opacity:.9}

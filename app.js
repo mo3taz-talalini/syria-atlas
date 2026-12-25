@@ -216,7 +216,8 @@
       return '<h2 class="seq-h">' + N(gr.id) + '</h2>' +
         gr.imgs.map(function(i){ return plate(i, false); }).join('');
     }).join('');
-    el.innerHTML = head + heroHtml + rec + geo +
+    var claimsNote = '<p class="claims-note">' + T('ui.claims_none') + '</p>';
+    el.innerHTML = head + heroHtml + rec + claimsNote + geo +
       (seq ? '<h2 class="sec-h">' + T('ui.plates_title') + '</h2>' + seq : '') +
       nextList(rows, kids.length ? T('ui.into_gov') : '') +
       (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
@@ -234,10 +235,20 @@
     var marks = src.querySelectorAll('g.mark[data-gov="' + gid + '"]');
     if (!shape || !marks.length) return '';
     var pts = [];
+    /* The precision of the written number is not the precision of the
+       knowledge of the position: the digits are chosen from the record's own
+       accuracy figure, never from how many the source happened to print. */
     var coord = {};
     (D.places || []).forEach(function(pl){
       var a = (pl.assertions || []).filter(function(x){ return x.id === pl.used; })[0] || (pl.assertions || [])[0];
-      if (a && typeof a.lat === 'number') coord[pl.entity] = a.lat.toFixed(4) + ', ' + a.lon.toFixed(4);
+      if (!a || typeof a.lat !== 'number') return;
+      var acc = a.accuracy_m;
+      var dp = acc >= 1000 ? 2 : acc >= 100 ? 3 : acc >= 10 ? 3 : 4;
+      coord[pl.entity] = {
+        text: a.lat.toFixed(dp) + ', ' + a.lon.toFixed(dp),
+        acc: (typeof acc === 'number' ? acc : null),
+        src: a.source || null
+      };
     });
     Array.prototype.forEach.call(marks, function(m){
       var c = m.querySelector('.mk-dot');
@@ -260,9 +271,20 @@
     var w = Math.max(x1 - x0, 120), h = Math.max(y1 - y0, 120);
     /* numbered marks and a numbered list beside the map: at this zoom the
        names collide with each other and with the coastline, the numbers do not */
+    /* two places can be a few map units apart; the marker is moved for
+       legibility and a leader runs back to the true point, which stays marked,
+       so the page never implies a different position */
     var dots = pts.map(function(p, i){
-      return '<a href="' + (p.href || '#') + '"><circle class="gp" cx="' + p.x + '" cy="' + p.y + '" r="7"/>' +
-        '<text class="gn" x="' + p.x + '" y="' + (p.y + 3.6) + '">' + (i + 1) + '</text></a>';
+      var ox = p.x, oy = p.y;
+      pts.forEach(function(q, j){
+        if (j < i && Math.abs(q.x - ox) < 13 && Math.abs(q.y - oy) < 13){ ox += 15; oy -= 15; }
+      });
+      p.moved = (ox !== p.x || oy !== p.y);
+      p.ox = ox; p.oy = oy;
+      return (p.moved ? '<line class="mk-lead" x1="' + p.x + '" y1="' + p.y + '" x2="' + ox + '" y2="' + oy + '"/>' +
+        '<circle class="mk-true" cx="' + p.x + '" cy="' + p.y + '" r="1.8"/>' : '') +
+        '<a href="' + (p.href || '#') + '"><circle class="gp" cx="' + ox + '" cy="' + oy + '" r="7"/>' +
+        '<text class="gn" x="' + ox + '" y="' + (oy + 3.6) + '">' + (i + 1) + '</text></a>';
     }).join('');
     /* the one documented relation: drawn as a leader to an open ring, because
        the archive gives a distance and a direction, not a coordinate */
@@ -277,7 +299,9 @@
       '<path class="loc-shape" d="' + shape.getAttribute('d') + '"/>' + rel + dots + '</svg>' +
       '<div class="geo-txt"><p class="geo-lead">' + T('ui.geo_lead') + '</p>' +
       '<ul class="geo-list">' + pts.map(function(p, i){ return '<li><span class="geo-n">' + (i + 1) + '</span><a href="' + (p.href || '#') + '">' + p.label + '</a>' +
-        (p.coord ? '<span class="geo-c" dir="ltr">' + p.coord + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+        (p.coord ? '<span class="geo-c"><span dir="ltr">' + p.coord.text + '</span>' +
+            (p.coord.acc !== null ? ' <span class="geo-acc">' + T('ui.acc') + ' ' + p.coord.acc + ' م</span>' : '') +
+            (p.coord.src ? ' ' + srcLink(p.coord.src) : '') + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
       (rel ? '<p class="rel-note"><span class="rel-sw"></span>' + T('ui.rel_lead') + '</p><p class="rel-sub">' + T('ui.no_coords') + '</p>' : '') +
       '</div></div></section>';
   }
@@ -368,6 +392,13 @@
     if (i.collection) rows.push(row(T('ui.row.collection'), i.collection));
     if (i.identification) rows.push(row(T('ui.row.identification'), i.identification.statement));
     if (i.source) rows.push(row(T('ui.row.source_record'), srcLink(i.source)));
+    /* an empty field reads as a broken record, not as an honest absence */
+    rows = rows.map(function(r){
+      var isDesc = /row\.desc/.test(r);
+      return r.replace(/<dd([^>]*)>\s*<\/dd>/, function(m, attr){
+        return '<dd' + attr + ' class="unk">' + T(isDesc ? 'ui.desc_absent' : 'ui.absent') + '</dd>';
+      });
+    });
     return '<dl class="rec">' + rows.join('') + '</dl>';
   }
 
