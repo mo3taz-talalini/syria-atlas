@@ -1,0 +1,489 @@
+{
+ "generated": "2026-12-25",
+ "source": "ar",
+ "required": {
+  "strings": [
+   "tpl.count_places",
+   "tpl.credit",
+   "tpl.credit_collection",
+   "tpl.enter",
+   "tpl.separation",
+   "tpl.unknowns.nocap",
+   "tpl.unknowns.noholder",
+   "tpl.unknowns.unheld",
+   "ui.accessed",
+   "ui.arrow",
+   "ui.basis_choice",
+   "ui.basis_relation",
+   "ui.boundaries",
+   "ui.choose_gov",
+   "ui.city",
+   "ui.close",
+   "ui.col.accuracy",
+   "ui.col.coords",
+   "ui.col.method",
+   "ui.col.source",
+   "ui.crumbs_label",
+   "ui.date_basis.desc",
+   "ui.date_basis.exif",
+   "ui.date_basis.exif_desc",
+   "ui.date_basis.unverified",
+   "ui.date_not_stated",
+   "ui.day_mode",
+   "ui.end_city",
+   "ui.end_gov",
+   "ui.enter_button",
+   "ui.gov_index",
+   "ui.governorate",
+   "ui.held",
+   "ui.into_gov",
+   "ui.kicker.index",
+   "ui.kicker.landmark",
+   "ui.landmarks",
+   "ui.language",
+   "ui.limits",
+   "ui.list_sep",
+   "ui.location",
+   "ui.map_label",
+   "ui.method.osm",
+   "ui.method.published",
+   "ui.next",
+   "ui.night_mode",
+   "ui.no_link",
+   "ui.page_title",
+   "ui.places",
+   "ui.precision.circa",
+   "ui.precision.month",
+   "ui.precision.undated",
+   "ui.precision.year",
+   "ui.pred.adjacent",
+   "ui.pred.contained_by",
+   "ui.pred.contains",
+   "ui.pred.contains_landmark",
+   "ui.prev",
+   "ui.provisional",
+   "ui.record",
+   "ui.record_location",
+   "ui.records",
+   "ui.relation_note",
+   "ui.row.collection",
+   "ui.row.date",
+   "ui.row.dims",
+   "ui.row.holder",
+   "ui.row.identification",
+   "ui.row.maker",
+   "ui.row.processing",
+   "ui.row.ref",
+   "ui.row.repo",
+   "ui.row.rights",
+   "ui.row.source_record",
+   "ui.row.subject",
+   "ui.sources",
+   "ui.spatial_relation",
+   "ui.syria",
+   "ui.tag.documented_association",
+   "ui.tag.unreferenced",
+   "ui.tag.year",
+   "ui.theme_follow",
+   "ui.to_map",
+   "ui.unavailable",
+   "ui.undated",
+   "ui.unheld",
+   "ui.unknown",
+   "ui.unknowns",
+   "ui.unverified",
+   "unit.m"
+  ],
+  "entities": [
+   "area:aleppo-old-city",
+   "city:aleppo",
+   "city:bosra",
+   "city:jableh",
+   "city:latakia",
+   "gov:aleppo",
+   "gov:damascus",
+   "gov:daraa",
+   "gov:deir-ez-zor",
+   "gov:hama",
+   "gov:hasakah",
+   "gov:homs",
+   "gov:idlib",
+   "gov:latakia",
+   "gov:quneitra",
+   "gov:raqqa",
+   "gov:rif-dimashq",
+   "gov:suwayda",
+   "gov:tartus",
+   "landmark:aleppo-citadel",
+   "landmark:bosra-theatre",
+   "landmark:qalat-salah-ed-din",
+   "landmark:ugarit",
+   "struct:bosra-cavea",
+   "struct:bosra-fortress",
+   "struct:bosra-scaenae",
+   "struct:citadel-entrance",
+   "struct:citadel-palace",
+   "struct:citadel-temple",
+   "struct:citadel-throne-hall",
+   "struct:citadel-walls",
+   "struct:minet-el-beida",
+   "struct:ugarit-baal-temple",
+   "struct:ugarit-dagan-temple",
+   "struct:ugarit-fortifications",
+   "struct:ugarit-royal-palace"
+  ],
+  "images": [
+   {
+    "id": "img:citadel-bridge",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-outer-gateway",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-wall",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-tower-ditch",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-excavation",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-orthostats",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-palace-courtyard",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-palace-portal",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-throne-hall",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-throne-ceiling",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-damascus",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-rif-dimashq",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-quneitra",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-daraa",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-suwayda",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-homs",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-hama",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-tartus",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-latakia",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-idlib",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-aleppo",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-raqqa",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-deir-ez-zor",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-hasakah",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:bosra-cavea-0510",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:bosra-scaenae-0572",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:bosra-exterior-2010",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:bosra-1938-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:ugarit-general-1987",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:ugarit-general-2006",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:ugarit-wall-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:ugarit-view-1993",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-matson-1934",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-distance-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-general-2006",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-donjon-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-ditch-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-mosque-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:qalat-entrance-2008",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:latakia-roundabout-2017",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:latakia-corniche-2025",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:jableh-harbour-2007",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:jableh-old-quarter-2010",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   }
+  ],
+  "limits": [
+   "limit:coordinate-matching",
+   "limit:entity-types",
+   "limit:jableh-documentation",
+   "limit:jableh-imagery",
+   "limit:post-2011-condition",
+   "limit:refused-images",
+   "limit:ugarit-boundary"
+  ],
+  "claims": [
+   "claim:citadel-bridge-caption",
+   "claim:citadel-bridge-name",
+   "claim:citadel-excavation-name",
+   "claim:citadel-lede",
+   "claim:citadel-orthostats-caption",
+   "claim:citadel-orthostats-name",
+   "claim:citadel-outer-gateway-caption",
+   "claim:citadel-outer-gateway-name",
+   "claim:citadel-palace-courtyard-caption",
+   "claim:citadel-palace-courtyard-name",
+   "claim:citadel-palace-portal-name",
+   "claim:citadel-throne-ceiling-caption",
+   "claim:citadel-throne-ceiling-name",
+   "claim:citadel-throne-hall-name",
+   "claim:citadel-tower-ditch-name",
+   "claim:citadel-wall-name",
+   "claim:sec01-intro",
+   "claim:sec01-title",
+   "claim:sec02-intro",
+   "claim:sec02-title",
+   "claim:sec03-title",
+   "claim:sec04-intro",
+   "claim:sec04-title",
+   "claim:sec05-intro",
+   "claim:sec05-title"
+  ],
+  "places": [
+   "city:aleppo",
+   "city:bosra",
+   "city:jableh",
+   "city:latakia",
+   "landmark:aleppo-citadel",
+   "landmark:bosra-theatre",
+   "landmark:qalat-salah-ed-din",
+   "landmark:ugarit"
+  ],
+  "relations": [
+   "rel:bosra-fortress-contains-theatre",
+   "rel:ugarit-adjacent-minet-el-beida"
+  ]
+ }
+}
