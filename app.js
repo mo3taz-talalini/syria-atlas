@@ -448,6 +448,35 @@
     return d;
   }
 
+
+  /* A sourced sentence carries a mark; the source opens level with it in the
+     margin, and under the sentence on a phone. A sentence the archive cannot
+     support gets no mark at all. */
+  var claimNo = 0;
+  function srcEntry(id){
+    var img = E[id];
+    if (img && /^img:/.test(id)) return '<span class="src-plate">' + creditLine(img) + '</span>';
+    var s = S[id];
+    if (!s) return '<span class="src-plate">' + srcLink(id) + '</span>';
+    var bits = [];
+    if (s.title) bits.push('<span class="src-t">' + s.title + '</span>');
+    if (s.publisher) bits.push('<span class="src-p">' + s.publisher + '</span>');
+    if (s.accessed) bits.push('<span class="src-a">' + T('ui.accessed') + ' ' + s.accessed + '</span>');
+    var body = bits.join(' · ');
+    return s.url ? '<a class="src-u" href="' + s.url + '" rel="noopener">' + body + '</a>' : body;
+  }
+  function claimRow(c){
+    if (!c || !c.text_ar) return '';
+    var ids = (c.sources || []).filter(function(v, i, a){ return a.indexOf(v) === i; });
+    if (!ids.length) return '<div class="rd"><p class="rd-p">' + c.text_ar + '</p></div>';
+    claimNo += 1;
+    var n = claimNo, dom = 'c' + n;
+    return '<div class="rd"><p class="rd-p">' + c.text_ar +
+      '<button class="mk" type="button" aria-expanded="false" aria-controls="' + dom + '" ' +
+      'aria-label="' + T('ui.source_mark') + ' ' + n + '">' + n + '</button></p>' +
+      '<aside class="src" id="' + dom + '">' + ids.map(srcEntry).join('') + '</aside></div>';
+  }
+
   function viewsBlock(lid){
     var f = VIEWS[lid]; if (!f) return '';
     var a = D.images.filter(function(i){ return i.id === f.a; })[0],
@@ -469,6 +498,7 @@
   function renderLandmark(lid){
     var l = E[lid];
     if (!l) return;
+    claimNo = 0;
     var el = document.getElementById('level-landmark');
     var lede = claimsOf(l.id).filter(function(c){ return /lede/.test(c.id); })[0];
     var parts = sectionsOf(l);
@@ -479,8 +509,7 @@
       secs.push(section(r.entity, r.relation));
     });
     el.innerHTML = '<p class="kicker">' + T('ui.kicker.landmark') + '</p><h1 class="title">' + N(l.id) + provTag(l) + '</h1>' +
-      (lede ? '<p class="lede">' + lede.text_ar + '</p>' : '') +
-      (lede ? srcList(lede.sources) : '') +
+      claimRow(lede) +
       containmentBlock(l) +
       (function(){ var im = imagesOf(l.id), views = viewsBlock(l.id);
         if (views) return views + im.slice(1).map(function(i){ return plate(i, false); }).join('');
@@ -500,7 +529,7 @@
       '<p class="num">' + (num || '') + '</p>' +
       '<h3>' + (title ? claimText(title) : N(s.id)) + '</h3>' +
       (title ? srcList(title.sources) : '') + rel +
-      (intro ? '<p class="intro">' + intro.text_ar + '</p>' : '') +
+      claimRow(intro) +
       imagesOf(s.id).map(plate).join('') + '</section>';
   }
 
@@ -1049,31 +1078,81 @@ document.addEventListener('click', function(ev){
 
 /* On a phone the map's labels were hidden, which left unlabelled shapes.
    The larger governorates carry their name at phone size; any shape the
-   visitor touches shows its name too, so no shape is anonymous. */
+   visitor touches shows its name too, so no shape is anonymous.
+   This runs wherever the map is drawn or redrawn, not once at parse time. */
 (function(){
   var majors = {aleppo:1, hasakah:1, 'deir-ez-zor':1, raqqa:1, homs:1, hama:1, idlib:1, latakia:1};
-  var svg = document.querySelector('svg.map');
-  if (!svg) return;
-  var paths = svg.querySelectorAll('path.rg');
-  var labels = svg.querySelectorAll('text.rg-label');
-  Array.prototype.forEach.call(labels, function(t){
-    var name = (t.textContent || '').trim();
-    for (var i = 0; i < paths.length; i++) {
-      if ((paths[i].getAttribute('aria-label') || '').trim() === name) {
-        var g = paths[i].getAttribute('data-gov');
-        t.setAttribute('data-gov', g);
-        if (majors[g]) t.classList.add('lb-major');
-        break;
+  function labelize(){
+    var svg = document.querySelector('svg.map');
+    if (!svg) return false;
+    var paths = svg.querySelectorAll('path.rg');
+    if (!paths.length) return false;
+    var labels = svg.querySelectorAll('text.rg-label');
+    if (!labels.length) return false;
+    Array.prototype.forEach.call(labels, function(t){
+      if (t.getAttribute('data-gov')) return;
+      var name = (t.textContent || '').trim();
+      for (var i = 0; i < paths.length; i++) {
+        if ((paths[i].getAttribute('aria-label') || '').trim() === name) {
+          var g = paths[i].getAttribute('data-gov');
+          t.setAttribute('data-gov', g);
+          if (majors[g]) t.classList.add('lb-major');
+          break;
+        }
       }
-    }
-  });
+    });
+    sync();
+    return true;
+  }
   function sync(){
+    var svg = document.querySelector('svg.map');
+    if (!svg) return;
     var sel = svg.querySelector('path.rg.is-sel');
     var g = sel ? sel.getAttribute('data-gov') : null;
-    Array.prototype.forEach.call(labels, function(t){
+    Array.prototype.forEach.call(svg.querySelectorAll('text.rg-label'), function(t){
       t.classList.toggle('lb-sel', !!g && t.getAttribute('data-gov') === g);
     });
   }
-  new MutationObserver(sync).observe(svg, {attributes:true, subtree:true, attributeFilter:['class']});
-  sync();
+  window.__labelize = labelize;
+  labelize();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', labelize);
+  window.addEventListener('load', labelize);
+  window.addEventListener('resize', labelize);
+  window.addEventListener('orientationchange', labelize);
+  document.addEventListener('hashchange', labelize);
+  var pending = false;
+  new MutationObserver(function(){
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function(){ pending = false; labelize(); });
+  }).observe(document.documentElement, {childList: true, subtree: true});
+  var svg0 = document.querySelector('svg.map');
+  if (svg0) new MutationObserver(sync).observe(svg0, {attributes:true, subtree:true, attributeFilter:['class']});
+})();
+
+/* source marks: the margin opens for the sentences in view; on a phone the
+   mark opens the source under its own sentence and closes it again */
+(function(){
+  var marks = document.querySelectorAll('.mk');
+  if (!marks.length) return;
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.mk') : null;
+    if (!b) return;
+    var a = document.getElementById(b.getAttribute('aria-controls'));
+    if (!a) return;
+    var open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+    a.classList.toggle('is-open', !open);
+    a.dataset.user = '1';
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var wide = window.matchMedia('(min-width:820px)');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var a = e.target.parentNode.querySelector('.src');
+      if (!a || a.dataset.user) return;
+      if (wide.matches) a.classList.toggle('is-open', e.isIntersecting);
+    });
+  }, {rootMargin: '-10% 0px -10% 0px'});
+  document.querySelectorAll('.rd-p').forEach(function(p){ io.observe(p); });
 })();

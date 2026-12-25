@@ -305,3 +305,26 @@ svg.map.marks-mid .mark{opacity:0}
     paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
   svg.map text.rg-label.lb-sel{font-size:44px;font-weight:600}
 }
+
+/* A claim and its source share a reading line: the sentence in the text
+   column, the source in the margin level with it, the same words under the
+   sentence on a phone. */
+.rd{margin:0 0 18px}
+.rd-p{margin:0}
+.mk{font:inherit;font-size:.62em;line-height:0;vertical-align:super;color:var(--accent);
+  background:none;border:0;padding:0 3px;cursor:pointer;font-variant-numeric:lining-nums}
+.mk:hover,.mk[aria-expanded="true"]{text-decoration:underline}
+.src{font-size:12px;line-height:1.6;color:var(--ink-muted);border-top:1px solid var(--rule);
+  padding-top:6px;margin-top:8px}
+.src .src-t{color:var(--ink)}
+.src a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+.src .src-a{white-space:nowrap}
+@media (min-width:820px){
+  .rd{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:0 34px;align-items:start}
+  .rd .src{margin-top:2px;opacity:0;transition:opacity .2s var(--ease)}
+  .rd .src.is-open{opacity:1}
+}
+@media (max-width:819px){
+  .rd .src{display:none}
+  .rd .src.is-open{display:block}
+}
