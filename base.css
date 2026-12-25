@@ -20,8 +20,8 @@
 html[data-theme="night"]{
   --paper:#0E0C08; --surface:#1C1A15; --ink:#E8E0CC; --ink-muted:#A09070; --rule:#3A3528; --accent:#C9A84C;
   --g1:#0E0C08; --g2:#12100B; --ink-2:#A09070;
-  --land-fill:rgba(232,224,204,.17); --land-stroke:rgba(232,224,204,.52); --land-stroke-dim:rgba(232,224,204,.24);
-  --land-hover:rgba(232,224,204,.14); --land-sel:rgba(232,224,204,.30); --land-dim:rgba(232,224,204,.045);
+  --land-fill:rgba(232,224,204,.26); --land-stroke:rgba(232,224,204,.66); --land-stroke-dim:rgba(232,224,204,.46);
+  --land-hover:rgba(232,224,204,.26); --land-sel:rgba(232,224,204,.42); --land-dim:rgba(232,224,204,.12);
   --crumbs:rgba(14,12,8,.92);
   color-scheme:dark;
 }
@@ -29,8 +29,8 @@ html[data-theme="night"]{
   html:not([data-theme]){
     --paper:#0E0C08; --surface:#1C1A15; --ink:#E8E0CC; --ink-muted:#A09070; --rule:#3A3528; --accent:#C9A84C;
     --g1:#0E0C08; --g2:#12100B; --ink-2:#A09070;
-    --land-fill:rgba(232,224,204,.17); --land-stroke:rgba(232,224,204,.52); --land-stroke-dim:rgba(232,224,204,.24);
-    --land-hover:rgba(232,224,204,.14); --land-sel:rgba(232,224,204,.30); --land-dim:rgba(232,224,204,.045);
+    --land-fill:rgba(232,224,204,.26); --land-stroke:rgba(232,224,204,.66); --land-stroke-dim:rgba(232,224,204,.46);
+    --land-hover:rgba(232,224,204,.26); --land-sel:rgba(232,224,204,.42); --land-dim:rgba(232,224,204,.12);
     --crumbs:rgba(14,12,8,.92);
     color-scheme:dark;
   }
@@ -369,4 +369,25 @@ svg.map.marks-mid .mark{opacity:0}
 @media (max-width:719px){
   .geo-list li{flex-wrap:wrap}
   .geo-c{margin-inline-start:26px;flex-basis:100%;margin-top:2px}
+}
+
+/* night: the locator keeps the clarity it has on paper */
+html[data-theme="night"] .rg-label{opacity:.95}
+html[data-theme="night"] .rg{stroke-width:1.9}
+html[data-theme="night"] .lead{stroke:rgba(232,224,204,.5)}
+html[data-theme="night"] .loc-shape{stroke:rgba(232,224,204,.7)}
+html[data-theme="night"] .gl{stroke:var(--paper)}
+@media (max-width:719px){
+  html[data-theme="night"] .rg{fill:rgba(232,224,204,.34);stroke:rgba(232,224,204,.82);stroke-width:2.2}
+  html[data-theme="night"] .rg-label{font-size:19px}
+}
+/* focus mode dims every unselected governorate; on a phone in night that left
+   the whole shape at 12% with a hairline border. The dimmed state itself is
+   lifted here, for the same reason the others were. */
+html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba(232,224,204,.58)}
+@media (max-width:719px){
+  html[data-theme="night"] body[data-mode="focus"] .rg:not(.is-sel){
+    fill:rgba(232,224,204,.32);stroke:rgba(232,224,204,.85);stroke-width:2.4}
+  html[data-theme="night"] body[data-mode="focus"] .rg.is-sel{
+    fill:rgba(232,224,204,.5);stroke:#E8E0CC;stroke-width:2.6}
 }
