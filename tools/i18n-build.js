@@ -66,6 +66,14 @@ for (const id of used.NL) if (!(A.limits || []).some(l => l.id === id)) problems
 for (const id of used.NP) if (!(A.places || []).some(p => p.entity === id)) problems.push('NP() id not in archive: ' + id);
 for (const id of used.NR) if (!(A.relations || []).some(r => r.id === id)) problems.push('NR() id not in archive: ' + id);
 
+/* A publisher string that lands on exactly 160 characters is not a coincidence:
+   that is where an ingest cap cut it, mid-word, and the rest of the citation is
+   gone. Nothing in this tree truncates the field - this is the alarm for a
+   field that arrives already cut. */
+for (const s of (A.sources || [])) {
+  if ((s.publisher || '').length === 160) problems.push('publisher lands exactly on the 160-character cap, likely truncated: ' + s.id);
+}
+
 /* ---- completeness ----------------------------------------------------- */
 const completeness = {};
 for (const l of store.meta.languages) {
