@@ -38,7 +38,7 @@
     /* the record holds a date and a precision for every image; the page shows
        both, and says so plainly when the date is not established */
     if (i.date){
-      var PREC = {undated:'ui.precision.undated', year:'ui.precision.year', month:'ui.precision.month', circa:'ui.precision.circa'};
+      var PREC = {undated:'ui.precision.undated', year:'ui.precision.year', month:'ui.precision.month', circa:'ui.precision.circa', range:'ui.precision.range'};
       var p = i.precision && i.precision !== 'day' ? ' (' + T(PREC[i.precision] || 'ui.precision.year') + ')' : '';
       line += ' · ' + i.date + p;
     } else {
@@ -156,7 +156,8 @@
   enterBtn.addEventListener('click', function(){ if (sel) go('#/gov/' + sel); });
 
   // ---- rendering, all from the archive ----------------------------------
-  function imagesOf(id){ return D.images.filter(function(i){ return i.entity === id; }); }
+  /* a hero plate is a hero, not a plate in the sequence: it must not appear twice */
+  function imagesOf(id){ return D.images.filter(function(i){ return i.entity === id && !i.hero3d && !i.retired; }); }
   function accepted(c){ return !c.publication || c.publication === 'accepted'; }
   function claimsOf(id){ return D.claims.filter(function(c){ return c.subject === id && accepted(c); }); }
   function kidsOf(id){ return (D.children[id] || []).map(function(k){ return E[k]; }).filter(Boolean); }
@@ -282,7 +283,10 @@
       var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
       var heroHtml = hero ? '<figure class="hero">' +
         (hasAsset(hero.tile || hero.local)
-          ? '<span class="hero-frame"><img class="plx" data-plx="hero" src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '"></span>'
+          ? '<span class="hero-frame"><picture>' +
+            (hero.local_tall ? '<source media="(max-width:719px)" srcset="assets/' + hero.local_tall + '">' : '') +
+            '<img class="plx" data-plx="hero" src="assets/' + (hero.tile || hero.local) + '" alt="' + (hero.alt || NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '">' +
+            '</picture></span>'
           : '') +
         '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
         '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
@@ -810,6 +814,29 @@
       '</figcaption></figure>';
   }
 
+
+  /* A depth-layered hero: ONE photograph, five CSS masks over it. Nothing is
+     cut into a separate file, so the hero costs no extra bytes; the planes are
+     shapes over the same image, and at rest they stack back into the original
+     plate exactly. The nearest plane moves about 3% of the section's height
+     across the whole scroll of the section; the sky does not move at all. */
+  function hero3d(id){
+    var img = (D.images || []).filter(function(i){ return i.entity === id && i.hero3d; })[0];
+    if (!img) return '';
+    var src = 'assets/' + (img.tile || img.local);
+    var planes = (img.planes || []);
+    var stack = planes.map(function(p, k){
+      return '<span class="pl pl-' + k + '" style="clip-path:' + p.clip + ';--f:' + p.f + '">' +
+        '<img src="' + src + '" alt="" aria-hidden="true" width="' + (img.w || 1200) + '" height="' + (img.h || 675) + '" decoding="async"></span>';
+    }).join('');
+    return '<figure class="hero hero3d" data-hero3d>' +
+      '<div class="pl-stack">' +
+        '<img class="pl-base" src="' + src + '" alt="' + (img.alt || '') + '" width="' + (img.w || 1200) + '" height="' + (img.h || 675) + '">' +
+        stack +
+      '</div>' +
+      '<figcaption><span class="cap">' + (capOf(img) || '') + '</span>' +
+      '<span class="cr">' + creditLine(img) + '</span></figcaption></figure>';
+  }
   function renderLandmark(lid){
     var l = E[lid];
     if (!l) return;
@@ -825,6 +852,7 @@
     var secs = parts.own.map(function(s){ return section(s, null); });
     parts.related.forEach(function(r){ secs.push(section(r.entity, r.relation)); });
     el.innerHTML = '<p class="kicker">' + T('ui.kicker.landmark') + '</p><h1 class="title">' + N(l.id) + provTag(l) + '</h1>' +
+      hero3d(l.id) +
       claimRow(lede) +
       containmentBlock(l) +
       (function(){ var im = imagesOf(l.id), views = viewsBlock(l.id);
@@ -1107,7 +1135,7 @@
   /* the base frame carries 8 units of padding on every side: a camera frame that
    ends exactly on the drawing clips the outermost label by a pixel, and moving
    the label to suit the frame is the wrong repair */
-  var VB0 = {x: -74.0, y: -33.8, w: 1148.0, h: 967.7};
+  var VB0 = {x: -104.0, y: -45.8, w: 1190.0, h: 991.7};
   var camToken = 0;
   function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
   function easeAt(p){                       /* ease-out, the camera's curve */
@@ -1151,8 +1179,18 @@
     var h = w * VB0.h / VB0.w;
     if (h < b.height * 1.5){ h = b.height * 1.5; w = h * VB0.w / VB0.h; }
     var cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-    return {x: clamp(cx - w/2, VB0.x, VB0.x + VB0.w - w),
-            y: clamp(cy - h/2, VB0.y, VB0.y + VB0.h - h), w: w, h: h};
+    var fx = clamp(cx - w/2, VB0.x, VB0.x + VB0.w - w);
+    var fy = clamp(cy - h/2, VB0.y, VB0.y + VB0.h - h);
+    /* the selected label is the answer the map is asking for: keep it inside
+       the frame with room around it rather than jammed against the edge */
+    /* room around the selected label: it is the answer the map is asking for,
+       and a label jammed against the frame edge is not an answer */
+    var pad = 40;
+    w = Math.min(VB0.w, w + pad * 2);
+    h = Math.min(VB0.h, h + pad * 2);
+    fx = clamp(fx - pad, VB0.x, VB0.x + VB0.w - w);
+    fy = clamp(fy - pad, VB0.y, VB0.y + VB0.h - h);
+    return {x: fx, y: fy, w: w, h: h};
   }
   function markFrame(g){
     var d = g.querySelector('.mk-dot');
@@ -1926,8 +1964,8 @@ document.addEventListener('click', function(ev){
     /* 12% of the viewport, spent across the hero's whole visible range: the
        plate is the layer the reader is looking at first, so it carries the
        most travel the photograph's own crop will allow */
-    add(document.querySelector('figure.hero img'), 0.12 * vh, 1.45,
-        document.querySelector('figure.hero'));
+    add(document.querySelector('.level.is-on figure.hero:not([data-hero3d]) img'), 0.12 * vh, 1.45,
+        document.querySelector('.level.is-on figure.hero:not([data-hero3d])'));
     /* The locator map carries no transform. It is a pinned locator 117 px tall
        that is off screen before the reader is reading, and a 16 px drift on it
        is not depth: it is a thing that twitches once and stops. One moving
@@ -1936,6 +1974,11 @@ document.addEventListener('click', function(ev){
   }
   function frame(){
     if (document.hidden) return;
+    /* the hero node is replaced on every route paint: never keep transforming
+       a node that is no longer in the document */
+    var live = document.querySelector('.level.is-on figure.hero:not([data-hero3d]) img');
+    if (!live) return;
+    if (!layers.length || layers[0].el !== live){ if (measure()) { for (var k = 0; k < layers.length; k++) layers[k].el.classList.add('plx'); } return; }
     var y = window.scrollY || window.pageYOffset || 0;
     for (var i = 0; i < layers.length; i++){
       var l = layers[i];
@@ -1943,7 +1986,9 @@ document.addEventListener('click', function(ev){
       if (p < 0) p = 0; else if (p > 1) p = 1;   /* only at the edges of sight */
       var travel = l.frac * l.h;
       var t = p * travel;
-      if (l.last !== null && Math.abs(t - l.last) < 0.5) continue;
+      /* the guard must never trust a cache over the DOM: a re-render clears the
+         inline style and a cached value would then keep it cleared forever */
+      if (l.last !== null && Math.abs(t - l.last) < 0.5 && l.el.style.transform) continue;
       l.last = t;
       l.el.style.transform = 'translate3d(0,' + t.toFixed(2) + 'px,0)' +
         (l.scale !== 1 ? ' scale(' + l.scale + ')' : '');
@@ -1965,6 +2010,13 @@ document.addEventListener('click', function(ev){
   window.addEventListener('orientationchange', function(){ if (!reduced()) build(); });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && !reduced()){ build(); tick(); } });
   document.addEventListener('hashchange', function(){ setTimeout(function(){ if (!reduced()) build(); }, 80); });
+  /* a route change replaces the hero node; the measured window belonged to the
+     node that no longer exists, so measure again whenever the page is repainted */
+  new MutationObserver(function(){
+    if (!layers.length) return;
+    var live = document.querySelector('.level.is-on figure.hero:not([data-hero3d]) img');
+    if (live && layers[0].el !== live){ if (!reduced()) build(); }
+  }).observe(document.documentElement, {childList: true, subtree: true});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
   window.__plx = function(){ return {n: layers.length, layers: layers.map(function(l){
@@ -2128,9 +2180,11 @@ document.addEventListener('click', function(ev){
     var shell = document.querySelector('.map-shell');
     var main = document.querySelector('main');
     if (!shell || !main) return;
-    var gov = document.getElementById('level-gov');
-    var hero = gov ? gov.querySelector('figure.hero') : null;
-    var phone = mq.matches && document.body.getAttribute('data-level') === 'gov';
+    var lvl = document.body.getAttribute('data-level');
+    var host = lvl === 'gov' ? document.getElementById('level-gov')
+             : lvl === 'landmark' ? document.getElementById('level-landmark') : null;
+    var hero = host ? host.querySelector('figure.hero') : null;
+    var phone = mq.matches && (lvl === 'gov' || lvl === 'landmark');
     if (phone && hero && hero.parentElement){
       if (shell.previousElementSibling !== hero || shell.parentElement !== hero.parentElement){
         hero.parentElement.insertBefore(shell, hero.nextSibling);
@@ -2145,4 +2199,92 @@ document.addEventListener('click', function(ev){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
   else place();
   new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
+})();
+
+
+/* The layered hero, moved by the reader and by nothing else.
+   Vertical and scale only: a single plate has one camera position, so sideways
+   travel would be the tell. The nearest plane spends about 3% of the section's
+   height across the whole scroll of the section; the sky a sixth of that. The
+   pointer adds at most 3 px at a phone width, lerped, and it decays to zero
+   when the pointer stops. Nothing moves when the reader is doing neither. */
+(function(){
+  var hero = null, planes = [], maxTravel = 25, pointerMax = 3, lerp = 0.07;
+  var raf = 0, py = 0, target = 0, lastPointerAt = 0, idleTimer = 0;
+  function reduced(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function gather(){
+    hero = document.querySelector('.level.is-on [data-hero3d]');
+    planes = hero ? Array.prototype.slice.call(hero.querySelectorAll('.pl')) : [];
+    maxTravel = Math.round(window.innerHeight * 0.03);
+    pointerMax = window.innerWidth < 720 ? 3 : 6;
+    if (!planes.length) return false;
+    var fs = planes.map(function(p){ return parseFloat(p.style.getPropertyValue('--f')) || 0; });
+    planes.forEach(function(p, i){ p.dataset.f = fs[i]; });
+    return true;
+  }
+  /* The reader meets the hero at the top of the screen, so that is where the
+     planes are furthest apart: the spread is mapped to the hero's rise to the
+     top of the viewport, not to the middle of its passage. */
+  function progress(){
+    if (!hero) return 0;
+    var r = hero.getBoundingClientRect(), vh = window.innerHeight;
+    var q = (vh - r.top) / vh;
+    return q < 0 ? 0 : q > 1 ? 1 : q;
+  }
+  function paint(){
+    raf = 0;
+    if (!hero || !planes.length) return;
+    var p = progress(), move = false;
+    /* the photograph breathes as the reader comes down to it: 1.0 to 1.05
+       across its passage, which is the part a still frame can show */
+    var stack = hero.querySelector('.pl-stack');
+    if (stack){
+      var sc = 1 + 0.05 * p;
+      if (Math.abs(sc - (parseFloat(stack.dataset.s || '1'))) > 0.001){
+        stack.style.transform = 'scale(' + sc.toFixed(4) + ')';
+        stack.dataset.s = sc;
+      }
+    }
+    for (var i = 0; i < planes.length; i++){
+      var pl = planes[i], f = parseFloat(pl.dataset.f) || 0;
+      var y = p * maxTravel * f + py * f;
+      var cur = parseFloat(pl.dataset.y || '0');
+      if (Math.abs(y - cur) > 0.01){ pl.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)'; pl.dataset.y = y; }
+      if (Math.abs(y - cur) > 0.02) move = true;
+    }
+    if (move || Math.abs(target - py) > 0.05) raf = requestAnimationFrame(step);
+  }
+  function step(){
+    raf = 0;
+    var d = target - py;
+    if (Math.abs(d) > 0.05) py += d * lerp; else py = target;
+    paint();
+  }
+  function kick(){ if (!raf && !reduced()) raf = requestAnimationFrame(step); }
+  function onScroll(){ if (!reduced()) kick(); }
+  function onPointer(e){
+    if (reduced() || !hero) return;
+    var r = hero.getBoundingClientRect();
+    var mid = r.top + r.height / 2, half = Math.max(1, r.height / 2);
+    var d = (e.clientY - mid) / half;
+    d = Math.max(-1, Math.min(1, d));
+    target = -d * pointerMax;
+    lastPointerAt = Date.now();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ target = 0; kick(); }, 500);
+    kick();
+  }
+  function build(){ if (reduced()) return; if (gather()) paint(); }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  window.addEventListener('resize', function(){ build(); }, {passive: true});
+  if (window.matchMedia && window.matchMedia('(pointer:fine)').matches){
+    window.addEventListener('pointermove', onPointer, {passive: true});
+  }
+  document.addEventListener('hashchange', function(){ setTimeout(build, 80); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  window.__hero3d = function(){ return {planes: planes.length, maxTravel: maxTravel,
+    y: planes.map(function(p){ return +(p.dataset.y || 0); }) }; };
 })();
