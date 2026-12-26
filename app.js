@@ -191,18 +191,26 @@
     });
     return out;
   }
+  /* one evidence entry, in the shape the governorate page uses: the source,
+     where in it, and the passage itself behind a disclosure */
+  function evidenceLine(e, fallback){
+    var sid = e.source || fallback;
+    return '<p class="cl-s">' + (sid ? srcLink(sid) : '') +
+      (e.locator ? ' <span class="cl-l"><span class="cl-lb">' + T('ui.claim_locator') + ':</span> <bdi>' +
+        e.locator + '</bdi></span>' : '') + '</p>' +
+      (e.quotation ? '<details class="cl-q"><summary>' + T('ui.claim_quote') + '</summary><p dir="auto">' +
+        e.quotation + '</p></details>' : '');
+  }
   function claimBlock(c){
-    var ev = (c.evidence || [])[0] || {};
-    var sid = ev.source || (c.sources || [])[0];
-    var quote = ev.quotation || '';
+    /* every evidence entry the record holds, not only the first: a claim can
+       rest on several passages, and each is named with its own locator */
+    var evs = (c.evidence || []).filter(function(e){ return e && (e.source || e.quotation); });
+    if (!evs.length) evs = [{}];
     /* the sentence, the title and the locator each carry their own direction:
        an Arabic title inside an English line cannot reorder the Latin beside
        it, and the label never sits inside a run of the other language */
     return '<li class="cl"><p class="cl-t" dir="auto">' + claimText(c) + '</p>' +
-      '<p class="cl-s">' + (sid ? srcLink(sid) : '') +
-      (ev.locator ? ' <span class="cl-l"><span class="cl-lb">' + T('ui.claim_locator') + ':</span> <bdi>' +
-        ev.locator + '</bdi></span>' : '') + '</p>' +
-      (quote ? '<details class="cl-q"><summary>' + T('ui.claim_quote') + '</summary><p dir="auto">' + quote + '</p></details>' : '') +
+      evs.map(function(ev){ return evidenceLine(ev, (c.sources || [])[0]); }).join('') +
       (c.reason_ar ? '<p class="cl-why"><span class="cl-wl">' + T('ui.claim_why') + '</span> <bdi>' + c.reason_ar + '</bdi></p>' : '') +
       '</li>';
   }
@@ -520,6 +528,16 @@
     if (i.collection) rows.push(row(T('ui.row.collection'), i.collection));
     if (i.identification) rows.push(row(T('ui.row.identification'), i.identification.statement));
     if (i.source) rows.push(row(T('ui.row.source_record'), srcLink(i.source)));
+    (function(){
+      var said = [];
+      (D.claims || []).forEach(function(c){
+        if (c.subject !== i.id) return;
+        (c.evidence || []).forEach(function(e){
+          if (e.relation === 'data' && e.quotation && said.indexOf(e.quotation) < 0) said.push(e.quotation);
+        });
+      });
+      if (said.length) rows.push(row(T('ui.row.file_says'), '<bdi>' + said.join(' · ') + '</bdi>'));
+    })();
     /* an empty field reads as a broken record, not as an honest absence */
     rows = rows.map(function(r){
       var isDesc = /row\.desc/.test(r);
@@ -625,7 +643,13 @@
      archive record stays untouched and each language carries its own wording. */
   function limitsBlock(id, wholeBranch){
     var ls = (D.limits || []).filter(function(x){
-      return wholeBranch ? true : (x.applies_to || []).indexOf(id) >= 0;
+      if (!wholeBranch) return (x.applies_to || []).indexOf(id) >= 0;
+      /* a governorate's register holds the limits that belong to its own
+         branch: one limit written for another governorate stays there. */
+      return (x.applies_to || []).some(function(t){
+        var g = E[t] ? govOf(t) : null;
+        return !!g && g.id === id;
+      });
     });
     if (!ls.length) return '';
     var statusItem = '';
@@ -745,7 +769,7 @@
     var s = S[id];
     if (!s) return '<span class="src-plate">' + srcLink(id) + '</span>';
     var bits = [];
-    if (s.title) bits.push('<span class="src-t">' + s.title + '</span>');
+    if (s.title) bits.push('<span class="src-t"><bdi>' + s.title + '</bdi></span>');
     if (s.publisher) bits.push('<span class="src-p">' + s.publisher + '</span>');
     if (s.accessed) bits.push('<span class="src-a">' + T('ui.accessed') + ' ' + s.accessed + '</span>');
     var body = bits.join(' · ');
@@ -762,7 +786,10 @@
     return '<div class="rd"><p class="rd-p" dir="auto">' + txt +
       '<button class="mk" type="button" aria-expanded="false" aria-controls="' + dom + '" ' +
       'aria-label="' + T('ui.source_mark') + ' ' + n + '">' + n + '</button></p>' +
-      '<aside class="src" id="' + dom + '">' + ids.map(srcEntry).join('') + '</aside></div>';
+      '<aside class="src" id="' + dom + '">' + ids.map(srcEntry).join('') +
+      (c.evidence && c.evidence.length
+        ? '<div class="ev">' + c.evidence.map(function(e){ return evidenceLine(e, ids[0]); }).join('') + '</div>'
+        : '') + '</aside></div>';
   }
 
   function viewsBlock(lid){
@@ -820,7 +847,11 @@
     return '<section class="sec" id="sec' + (num || '') + '">' +
       '<p class="num">' + (num || '') + '</p>' +
       '<h3>' + (title ? claimText(title) : N(s.id)) + '</h3>' +
-      (title ? srcList(title.sources) : '') + rel +
+      (title ? srcList(title.sources) : '') +
+      (title && title.evidence && title.evidence.length
+        ? '<details class="sec-ev"><summary>' + T('ui.evidence') + '</summary>' +
+          title.evidence.map(function(e){ return evidenceLine(e, (title.sources || [])[0]); }).join('') + '</details>'
+        : '') + rel +
       claimRow(intro) +
       imagesOf(s.id).map(plate).join('') + '</section>';
   }
