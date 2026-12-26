@@ -162,12 +162,15 @@ window.I18N = (function () {
     var t = table('claims')[id];
     return t || '';
   }
-  /* a limit statement, by id */
+  /* a limit statement, by id: the store's text for this language, then the
+     record's own field for it, and only then the Arabic. */
   function NL(id) {
     var t = table('limits')[id];
     if (t) return t;
     var l = (A.limits || []).filter(function (x) { return x.id === id; })[0];
-    return l ? l.statement_ar : '';
+    if (!l) return '';
+    if (lang !== SRC && l.statement) return l.statement;
+    return l.statement_ar || '';
   }
   /* direction and typeface travel with the language */
   function set(code) {
