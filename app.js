@@ -275,10 +275,13 @@
        above it, because it is the same walk. */
     var cited = [];
     function build(){
+      /* the subtitle says what the reader is looking at; the provisional
+         status rides on the title itself, visible without a tap, so the word
+         محافظة cannot be read as a claim that the name is settled */
       var head = '<div class="gov-head"><div class="gov-titles">' +
-        '<p class="kicker">' + T('ui.governorate') + '</p>' +
-        '<h1 class="title">' + N(g.id) + '</h1>' +
-        (prov ? '<p class="prov">' + T('ui.prov_name') + '</p>' : '') +
+        '<h1 class="title">' + N(g.id) +
+        (prov ? ' <span class="tag">' + T('ui.prov_name') + '</span>' : '') + '</h1>' +
+        '<p class="prov">' + T('ui.governorate') + '</p>' +
         '</div></div>';
       var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
       var heroHtml = hero ? '<figure class="hero">' +
@@ -1135,7 +1138,7 @@
   /* the base frame carries 8 units of padding on every side: a camera frame that
    ends exactly on the drawing clips the outermost label by a pixel, and moving
    the label to suit the frame is the wrong repair */
-  var VB0 = {x: -104.0, y: -45.8, w: 1190.0, h: 991.7};
+  var VB0 = {x: -150.0, y: -45.8, w: 1236.0, h: 991.7};
   var camToken = 0;
   function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
   function easeAt(p){                       /* ease-out, the camera's curve */
@@ -1185,7 +1188,7 @@
        the frame with room around it rather than jammed against the edge */
     /* room around the selected label: it is the answer the map is asking for,
        and a label jammed against the frame edge is not an answer */
-    var pad = 40;
+    var pad = 76;
     w = Math.min(VB0.w, w + pad * 2);
     h = Math.min(VB0.h, h + pad * 2);
     fx = clamp(fx - pad, VB0.x, VB0.x + VB0.w - w);
