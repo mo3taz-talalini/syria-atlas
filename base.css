@@ -46,6 +46,11 @@ a{color:inherit}
   border-bottom:1px solid var(--rule);font-size:13px;scrollbar-width:none}
 .crumbs::-webkit-scrollbar{display:none}
 .crumbs a{text-decoration:none;padding:6px 2px;white-space:nowrap;color:var(--ink-2)}
+@media (max-width:819px){
+  /* sticky costs the reader screen: it is held to roughly 40 px on a phone */
+  .crumbs{padding-top:5px;padding-bottom:5px}
+  .crumbs a{padding-top:3px;padding-bottom:3px}
+}
 .crumbs a[aria-current="page"]{color:var(--ink);font-weight:600}
 .crumbs .sep{color:var(--ink-2)}
 .crumbs a:hover{color:var(--ink)}
@@ -209,7 +214,10 @@ html.theming, html.theming *, html.theming *::before, html.theming *::after{
 .ground-ramp{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
   transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
 body{position:relative}
-.crumbs,.map-shell,main,.chrome,.foot{position:relative;z-index:1}
+.map-shell,main,.foot{position:relative;z-index:1}
+/* The rule above was written for the ground layer. The breadcrumb is sticky
+   and the chrome is fixed, each with its own stacking level; naming them here
+   silently took both away. */
 .ground-ramp.on{opacity:1}
 html.ink-swap, html.ink-swap *{transition:none !important}
 @media (prefers-reduced-motion:reduce){ .ground-ramp{display:none} }
