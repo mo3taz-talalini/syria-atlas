@@ -1925,10 +1925,10 @@ document.addEventListener('click', function(ev){
        most travel the photograph's own crop will allow */
     add(document.querySelector('figure.hero img'), 0.12 * vh, 1.45,
         document.querySelector('figure.hero'));
-    /* 12% of its own height: a locator map is 111 px tall, so its travel is
-       small by construction, not by a number chosen for it */
-    var map = document.querySelector('.map-shell svg.map');
-    add(map, map ? 0.12 * map.getBoundingClientRect().height : 0, 1.24);
+    /* The locator map carries no transform. It is a pinned locator 117 px tall
+       that is off screen before the reader is reading, and a 16 px drift on it
+       is not depth: it is a thing that twitches once and stops. One moving
+       layer, the photograph, and therefore no exception to the rule above. */
     return layers.length;
   }
   function frame(){

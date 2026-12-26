@@ -22,6 +22,11 @@
 }
 @font-face{font-family:'Amiri Fallback';src:local('Traditional Arabic'),local('Times New Roman'),local('Arabic Typesetting');size-adjust:100%;ascent-override:normal;descent-override:normal;line-gap-override:normal}
 @font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Amiri-400-arabic.woff2) format('woff2')}
+/* the real bold, not a synthesised one: a fake bold thickens every stroke by
+   the same amount, which is the one thing a Naskh must never do. Subset to the
+   glyphs this archive actually sets, and declared on the display family only,
+   so a page with no display text never asks for it. */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Amiri-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFE,U+0020-007E,U+00AB,U+00BB,U+2010-2011,U+2013-2014,U+2018-201D}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexSansArabic-400-arabic.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/IBMPlexSansArabic-600-arabic.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexSansArabic-400-latin.woff2) format('woff2')}
