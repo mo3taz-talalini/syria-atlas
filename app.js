@@ -1888,6 +1888,7 @@ document.addEventListener('click', function(ev){
     paint();
   }
   function wire(){
+    crumbH();
     var n = document.querySelector('.toc');
     if (!n || n === nav) return;
     nav = n;
@@ -1904,8 +1905,18 @@ document.addEventListener('click', function(ev){
     cur = -1;
     paint();
   }
+  /* The contents strip sticks below the breadcrumb, so it needs the
+     breadcrumb's real height rather than a guessed number: 36.38 px on a
+     phone, 56.91 to 58 px on a desktop. Measured here, re-measured on resize,
+     and read by base.css as var(--crumbs-h). */
+  function crumbH(){
+    var c = document.querySelector('.crumbs');
+    if (!c) return;
+    var h = c.getBoundingClientRect().height;
+    if (h > 0) document.documentElement.style.setProperty('--crumbs-h', (Math.round(h * 100) / 100) + 'px');
+  }
   window.addEventListener('scroll', tick, {passive: true});
-  window.addEventListener('resize', function(){ if (nav){ cur = -1; tick(); } });
+  window.addEventListener('resize', function(){ crumbH(); if (nav){ cur = -1; tick(); } });
   document.addEventListener('hashchange', function(){ setTimeout(wire, 60); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();

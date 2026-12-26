@@ -448,13 +448,17 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 /* The contents strip: the page's sections in page order, names only, held to
    one row of about 40 px. The names run wider than a phone, so the row
    scrolls sideways rather than growing into a second block. */
-.toc{margin:10px 0 0;border-bottom:1px solid var(--rule)}
-/* sticky only where it was decided and measured: on a phone the strip is the
-   only way back up a 24,000 px page. Above 819 px it is a plain row until a
-   desktop measurement says otherwise. */
-@media (max-width:819px){
-  .toc{position:sticky;top:36px;z-index:15;background:var(--paper)}
-}
+.toc{margin:0;padding-top:10px;border-bottom:1px solid var(--rule)}
+/* the space above the strip is padding, not margin: a margin sits outside
+   the background, and while the strip was stuck that 10px band let the page
+   slide through between the breadcrumb and the strip */
+/* Sticky at every width. It was scoped to the phone for a while on the
+   assumption that a wide screen did not need it; that was wrong, and the strip
+   is exactly what a 24,000 px page needs on a desktop too. The offset is the
+   breadcrumb's own height, measured rather than assumed: 36.38 px at a 500 px
+   viewport, 56.91 to 58 px from 820 to 1600. app.js keeps --crumbs-h current,
+   and the 36px here is the fallback if the script never runs. */
+.toc{position:sticky;top:var(--crumbs-h,36px);z-index:15;background:var(--paper)}
 /* the connector: from the completed step toward the one the reader is in */
 .toc-prog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s linear}
 .toc-prog.on{opacity:1}
