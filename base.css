@@ -497,3 +497,18 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 .selbar button:hover,.selbar button:focus-visible{background:rgba(0,0,0,.06)}
 .selbar button.is-done{color:var(--ink);background:rgba(0,0,0,.06)}
 @media (prefers-reduced-motion:reduce){.selbar{transition:none;transform:none}}
+
+/* ---- depth: still layers travelling at fractions of the scroll ---------- */
+.plx{will-change:transform;backface-visibility:hidden}
+/* the hero photo travels inside a frame of its own height, so the caption
+   under it cannot move and the scaled photograph cannot spill onto it */
+.hero-frame{display:block;overflow:hidden;position:relative}
+.hero-frame img{display:block;width:100%;height:auto;transform-origin:50% 50%}
+body[data-level="gov"] .map-shell{overflow:hidden}
+/* the ground wash the page already has, in a layer of its own: the same
+   gradient, viewport-sized with 100lvh so an iOS address bar cannot make it
+   jump, sitting behind the content and travelling slower than the page */
+.wash-plx{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;
+  background:linear-gradient(168deg,var(--g1) 0%,var(--g1) 26%,var(--g2) 100%);
+  will-change:transform;backface-visibility:hidden}
+@media (prefers-reduced-motion:reduce){.plx,.wash-plx{will-change:auto}}
