@@ -157,7 +157,8 @@
 
   // ---- rendering, all from the archive ----------------------------------
   function imagesOf(id){ return D.images.filter(function(i){ return i.entity === id; }); }
-  function claimsOf(id){ return D.claims.filter(function(c){ return c.subject === id; }); }
+  function accepted(c){ return !c.publication || c.publication === 'accepted'; }
+  function claimsOf(id){ return D.claims.filter(function(c){ return c.subject === id && accepted(c); }); }
   function kidsOf(id){ return (D.children[id] || []).map(function(k){ return E[k]; }).filter(Boolean); }
 
   function fig(i, first){
@@ -177,6 +178,30 @@
 
   function renderSyria(){}
 
+
+  /* A claim is the page's evidence, so it carries its source, the place in
+     that source, and the passage itself. Nothing whose publication state is
+     not accepted reaches this function. */
+  function branchClaims(ids){
+    var out=[];
+    ids.forEach(function(id){
+      D.claims.forEach(function(c){
+        if (c.subject === id && accepted(c)) out.push(c);
+      });
+    });
+    return out;
+  }
+  function claimBlock(c){
+    var ev = (c.evidence || [])[0] || {};
+    var sid = ev.source || (c.sources || [])[0];
+    var quote = ev.quotation || '';
+    return '<li class="cl"><p class="cl-t">' + (c.text_ar || '') + '</p>' +
+      '<p class="cl-s">' + (sid ? srcLink(sid) : '') +
+      (ev.locator ? ' <span class="cl-l">' + T('ui.claim_locator') + ': ' + ev.locator + '</span>' : '') + '</p>' +
+      (quote ? '<details class="cl-q"><summary>' + T('ui.claim_quote') + '</summary><p dir="auto">' + quote + '</p></details>' : '') +
+      (c.reason_ar ? '<p class="cl-why"><span class="cl-wl">' + T('ui.claim_why') + '</span> ' + c.reason_ar + '</p>' : '') +
+      '</li>';
+  }
   function renderGov(gid){
     var g = E['gov:' + gid];
     if (!g) return;
@@ -216,8 +241,14 @@
       return '<h2 class="seq-h">' + N(gr.id) + '</h2>' +
         gr.imgs.map(function(i){ return plate(i, false); }).join('');
     }).join('');
-    var claimsNote = '<p class="claims-note">' + T('ui.claims_none') + '</p>';
-    el.innerHTML = head + heroHtml + rec + claimsNote + geo +
+    var branchIds = [g.id].concat(kids.map(function(k){ return k.id; }));
+    var cl = branchClaims(branchIds);
+    var claimsNote = '<p class="claims-note">' + T('ui.claims_note_tpl').replace('{n}', cl.length) + '</p>';
+    var claimsSec = cl.length
+      ? '<section class="claims"><h2 class="sec-h">' + T('ui.claims_title') + '</h2><ul class="cl-list">' +
+        cl.map(claimBlock).join('') + '</ul></section>'
+      : '';
+    el.innerHTML = head + heroHtml + rec + claimsNote + claimsSec + geo +
       (seq ? '<h2 class="sec-h">' + T('ui.plates_title') + '</h2>' + seq : '') +
       nextList(rows, kids.length ? T('ui.into_gov') : '') +
       (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
