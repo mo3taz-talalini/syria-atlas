@@ -2,8 +2,8 @@
  "ar": {
   "percent": 100,
   "strings": {
-   "have": 139,
-   "of": 139,
+   "have": 156,
+   "of": 156,
    "missing": []
   },
   "entities": {
@@ -12,8 +12,8 @@
    "missing": []
   },
   "images": {
-   "have": 45,
-   "of": 45,
+   "have": 52,
+   "of": 52,
    "missing": []
   },
   "limits": {
@@ -38,10 +38,10 @@
   }
  },
  "en": {
-  "percent": 88.4,
+  "percent": 87,
   "strings": {
-   "have": 139,
-   "of": 139,
+   "have": 156,
+   "of": 156,
    "missing": []
   },
   "entities": {
@@ -51,10 +51,17 @@
   },
   "images": {
    "have": 43,
-   "of": 45,
+   "of": 52,
    "missing": [
     "img:citadel-1867-hero",
-    "img:gov-latakia-1934"
+    "img:gov-latakia-1934",
+    "img:gov-daraa-matson",
+    "img:gov-suwayda-matson",
+    "img:gov-hama-matson",
+    "img:gov-raqqa-bell",
+    "img:gov-homs-matson",
+    "img:gov-quneitra-matson",
+    "img:gov-aleppo-matson"
    ]
   },
   "limits": {

@@ -3,7 +3,24 @@
  "source": "ar",
  "required": {
   "strings": [
+   "set.catalogued",
+   "set.close",
+   "set.collection_record",
+   "set.date",
+   "set.date_fonds",
+   "set.enquiry",
+   "set.fail",
+   "set.open",
+   "set.photographer",
+   "set.place",
+   "set.plate",
+   "set.record",
+   "set.retry",
+   "set.rights",
+   "set.source",
+   "set.source_link",
    "tpl.count_places",
+   "tpl.count_plates",
    "tpl.credit",
    "tpl.credit_collection",
    "tpl.enter",
@@ -492,6 +509,55 @@
    },
    {
     "id": "img:gov-latakia-1934",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-daraa-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-suwayda-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-hama-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-raqqa-bell",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-homs-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-quneitra-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-aleppo-matson",
     "fields": [
      "name",
      "caption"
