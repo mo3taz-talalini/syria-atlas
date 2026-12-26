@@ -39,8 +39,8 @@
   --paper:#F3F0E7; --surface:#FAF8F2; --ink:#25231F; --ink-muted:#716B60; --rule:#D8D0C2;
   --accent:#80613E; --accent-2:#8A4A28; --surface-2:#EAE5D9;
   --ink-2:#716B60;
-  --land-fill:rgba(37,35,31,.10); --land-stroke:rgba(37,35,31,.46); --land-stroke-dim:rgba(37,35,31,.20);
-  --land-hover:rgba(37,35,31,.14); --land-sel:rgba(37,35,31,.30); --land-dim:rgba(37,35,31,.045);
+  --land-fill:#8A8371; --land-stroke:rgba(37,35,31,.62); --land-sel:#80613E; --sea:#E6EAE7; --bg:var(--paper); --land-stroke-dim:rgba(37,35,31,.45);
+  --land-hover:#7C7565; --land-sel:#25231F; --land-dim:#8A8371;
   --crumbs:rgba(243,240,231,.92);
   --ease:cubic-bezier(.65,0,.35,1); --ease-arrive:cubic-bezier(.22,1,.36,1);
   color-scheme:light;
@@ -49,23 +49,22 @@ html[data-theme="night"]{
   --paper:#171916; --surface:#20231F; --ink:#EAE5D9; --ink-muted:#AAA397; --rule:#3A4038;
   --accent:#C1A078; --accent-2:#A88B68; --surface-2:#292D27;
   --ink-2:#AAA397; --shadow:0 8px 28px rgba(0,0,0,.22);
-  --land-fill:rgba(232,224,204,.26); --land-stroke:rgba(232,224,204,.66); --land-stroke-dim:rgba(232,224,204,.46);
-  --land-hover:rgba(232,224,204,.26); --land-sel:rgba(232,224,204,.42); --land-dim:rgba(232,224,204,.12);
+  --land-fill:#666D61; --land-stroke:rgba(234,229,217,.70); --land-sel:#C1A078; --sea:#1C211E; --bg:var(--paper); --land-stroke-dim:rgba(234,229,217,.45);
+  --land-hover:#757C6F; --land-sel:#EAE5D9; --land-dim:#666D61;
   --crumbs:rgba(23,25,22,.92);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   html:not([data-theme]){
-    --paper:#0E0C08; --surface:#1C1A15; --ink:#E8E0CC; --ink-muted:#A09070; --rule:#3A3528; --accent:#C9A84C;
-    --g1:#0E0C08; --g2:#12100B; --ink-2:#A09070;
-    --land-fill:rgba(232,224,204,.26); --land-stroke:rgba(232,224,204,.66); --land-stroke-dim:rgba(232,224,204,.46);
-    --land-hover:rgba(232,224,204,.26); --land-sel:rgba(232,224,204,.42); --land-dim:rgba(232,224,204,.12);
+    --paper:#0E0C08; --surface:#1C1A15; --ink:#E8E0CC; --ink-muted:#A09070; --rule:#3A3528; --accent:#C9A84C; --ink-2:#A09070;
+    --land-fill:#666D61; --land-stroke:rgba(234,229,217,.70); --land-sel:#C1A078; --sea:#1C211E; --bg:var(--paper); --land-stroke-dim:rgba(234,229,217,.45);
+    --land-hover:#757C6F; --land-sel:#EAE5D9; --land-dim:#666D61;
     --crumbs:rgba(23,25,22,.92);
     color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--g2)}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
 body{font-size:var(--t-body);line-height:var(--lh-body);margin:0;color:var(--ink);min-height:100vh;
   background:var(--paper);
   font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
@@ -107,7 +106,7 @@ svg.map{display:block;width:100%;height:auto;max-height:62vh;margin:0 auto}
 .rg.is-sel{transition-duration:.18s}
 .rg:hover{fill:var(--land-hover)}
 .rg:focus-visible{stroke:var(--ink);stroke-width:2.6}
-.rg.is-sel{fill:var(--land-sel);stroke:var(--ink);stroke-width:2.2}
+.rg.is-sel{fill:var(--land-sel);stroke:var(--ink);stroke-width:2.4}
 body[data-mode="focus"] .rg:not(.is-sel){fill:var(--land-dim);stroke:var(--land-stroke-dim)}
 .lead{stroke:var(--land-stroke);stroke-width:.9;display:none}
 @media (min-width:820px){ .lead{display:block} }
@@ -423,7 +422,6 @@ html[data-theme="night"] .lead{stroke:rgba(232,224,204,.5)}
 html[data-theme="night"] .loc-shape{stroke:rgba(232,224,204,.7)}
 html[data-theme="night"] .gl{stroke:var(--paper)}
 @media (max-width:719px){
-  html[data-theme="night"] .rg{fill:rgba(232,224,204,.34);stroke:rgba(232,224,204,.82);stroke-width:2.2}
   html[data-theme="night"] .rg-label{font-size:var(--t-sub)}
 }
 /* focus mode dims every unselected governorate; on a phone in night that left
@@ -431,10 +429,6 @@ html[data-theme="night"] .gl{stroke:var(--paper)}
    lifted here, for the same reason the others were. */
 html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba(232,224,204,.58)}
 @media (max-width:719px){
-  html[data-theme="night"] body[data-mode="focus"] .rg:not(.is-sel){
-    fill:rgba(232,224,204,.32);stroke:rgba(232,224,204,.85);stroke-width:2.4}
-  html[data-theme="night"] body[data-mode="focus"] .rg.is-sel{
-    fill:rgba(232,224,204,.5);stroke:#E8E0CC;stroke-width:2.6}
 }
 .claims-note{font-size:var(--t-caption);line-height:var(--lh-body);color:var(--ink-2);max-width:var(--measure);margin:16px 0 0;
   padding:12px 14px;border:1px solid var(--rule);border-radius:2px}
@@ -454,7 +448,7 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 /* The contents strip: the page's sections in page order, names only, held to
    one row of about 40 px. The names run wider than a phone, so the row
    scrolls sideways rather than growing into a second block. */
-.toc{margin:10px 0 0;border-bottom:1px solid var(--rule);position:relative}
+.toc{margin:10px 0 0;border-bottom:1px solid var(--rule);position:relative;background:var(--paper)}
 /* the connector: from the completed step toward the one the reader is in */
 .toc-prog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s linear}
 .toc-prog.on{opacity:1}
@@ -474,8 +468,9 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 @media (max-width:819px){
   /* the strip stays with the reader: pinned under the breadcrumb, still one
      row of the same height, so the connector can be seen moving between
-     sections instead of scrolling away before the first change */
-  .toc{position:sticky;top:36px;z-index:15;background:var(--g1);margin-inline:-18px;padding-inline:18px}
+     sections instead of scrolling away before the first change. It is opaque
+     in the page's own colour: text must not show through its labels. */
+  .toc{position:sticky;top:36px;z-index:15;background:var(--paper);margin-inline:-18px;padding-inline:18px}
   /* an anchor lands below the breadcrumb and the strip, never under them */
   #gov-places,#gov-claims,#gov-geo,#gov-plates,#gov-limits,#gov-sources{scroll-margin-top:108px}
 }
@@ -560,3 +555,17 @@ h1.title,.title{font-size:var(--t-hero);font-weight:600}
 .num,.inv-list b,.inv-list strong,.cl-n,.mk{font-size:var(--t-num);font-weight:500}
 :lang(en) .kicker,:lang(en) .tag,:lang(en) .ah,:lang(en) .toc a{
   letter-spacing:.08em;text-transform:uppercase}
+
+.sea{fill:var(--sea)}
+
+/* ---- the locator at 390: a map, not a thumbnail -------------------------
+   At 132 px the fourteen governorate labels rendered at 5.5 px, which is not
+   a map. On a phone the locator leaves the header and takes the width of the
+   column, in the flow, after the photograph and before the record. */
+@media (max-width:719px){
+  body[data-level="gov"] .map-shell{position:static;inset-inline-start:auto;top:auto;
+    width:auto;max-width:none;margin:22px 0 0;padding:0}
+  body[data-level="gov"] svg.map{max-width:none;max-height:none;width:100%;margin:0}
+  body[data-level="gov"] .rg-label{display:block;font-size:26px}
+  body[data-level="gov"] .rg-label.lb-sel{font-size:30px;font-weight:600}
+}

@@ -1104,7 +1104,10 @@
   }
   var CAM = {level: 500, gov: 500, place: 500, back: 500};
   var EASE_OUT = 'cubic-bezier(0,0,.2,1)';
-  var VB0 = {x: -66.0, y: -25.8, w: 1132.0, h: 951.7};
+  /* the base frame carries 8 units of padding on every side: a camera frame that
+   ends exactly on the drawing clips the outermost label by a pixel, and moving
+   the label to suit the frame is the wrong repair */
+  var VB0 = {x: -74.0, y: -33.8, w: 1148.0, h: 967.7};
   var camToken = 0;
   function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
   function easeAt(p){                       /* ease-out, the camera's curve */
@@ -2115,3 +2118,31 @@ document.addEventListener('click', function(ev){
 })();
 
 
+
+
+/* The locator's place on a phone: after the photograph, before the record.
+   On a wide screen it goes back where it belongs, in the header. */
+(function(){
+  var mq = window.matchMedia('(max-width:719px)');
+  function place(){
+    var shell = document.querySelector('.map-shell');
+    var main = document.querySelector('main');
+    if (!shell || !main) return;
+    var gov = document.getElementById('level-gov');
+    var hero = gov ? gov.querySelector('figure.hero') : null;
+    var phone = mq.matches && document.body.getAttribute('data-level') === 'gov';
+    if (phone && hero && hero.parentElement){
+      if (shell.previousElementSibling !== hero || shell.parentElement !== hero.parentElement){
+        hero.parentElement.insertBefore(shell, hero.nextSibling);
+      }
+    } else if (shell.parentElement !== document.body){
+      document.body.insertBefore(shell, main);
+    }
+  }
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', place);
+  document.addEventListener('hashchange', function(){ setTimeout(place, 60); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
+  else place();
+  new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
+})();
