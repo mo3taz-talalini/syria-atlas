@@ -2,8 +2,8 @@
  "ar": {
   "percent": 100,
   "strings": {
-   "have": 138,
-   "of": 138,
+   "have": 139,
+   "of": 139,
    "missing": []
   },
   "entities": {
@@ -12,8 +12,8 @@
    "missing": []
   },
   "images": {
-   "have": 43,
-   "of": 43,
+   "have": 45,
+   "of": 45,
    "missing": []
   },
   "limits": {
@@ -38,10 +38,10 @@
   }
  },
  "en": {
-  "percent": 88.9,
+  "percent": 88.4,
   "strings": {
-   "have": 138,
-   "of": 138,
+   "have": 139,
+   "of": 139,
    "missing": []
   },
   "entities": {
@@ -51,8 +51,11 @@
   },
   "images": {
    "have": 43,
-   "of": 43,
-   "missing": []
+   "of": 45,
+   "missing": [
+    "img:citadel-1867-hero",
+    "img:gov-latakia-1934"
+   ]
   },
   "limits": {
    "have": 7,

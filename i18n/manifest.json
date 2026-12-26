@@ -77,6 +77,7 @@
    "ui.plates_title",
    "ui.precision.circa",
    "ui.precision.month",
+   "ui.precision.range",
    "ui.precision.undated",
    "ui.precision.year",
    "ui.pred.adjacent",
@@ -477,6 +478,20 @@
    },
    {
     "id": "img:jableh-old-quarter-2010",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:citadel-1867-hero",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-latakia-1934",
     "fields": [
      "name",
      "caption"
