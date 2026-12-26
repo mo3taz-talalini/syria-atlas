@@ -132,7 +132,12 @@
    "ui.claims_none": "لا يحمل هذا الفرع أيّ ادّعاء توثيقي منشور يستوفي شروط الإثبات. وما تعرضه هذه الصفحة يتعلّق بالأسماء والمواضع والصور وحدود المعرفة، ولا يوثّق بذاته سرداً تاريخياً أو جغرافياً للمحافظة.",
    "ui.acc": "±",
    "ui.absent": "لا ترد قيمة لهذا الحقل في السجل",
-   "ui.desc_absent": "لا يتوفر وصف مصاحب في السجل"
+   "ui.desc_absent": "لا يتوفر وصف مصاحب في السجل",
+   "ui.claims_note_tpl": "يحمل هذا الفرع {n} مطالبة موثّقة منشورة، كل واحدة مسندة إلى مصدر مسمّى وموضع محدّد في ذلك المصدر. والمطالبات التي لم يحملها الاقتباس لم تُنشر، وما بقي غير موثّق يُذكر في حدوده.",
+   "ui.claims_title": "المطالبات الموثّقة",
+   "ui.claim_quote": "الاقتباس الذي تستند إليه",
+   "ui.claim_locator": "الموضع",
+   "ui.claim_why": "ما حُذف ولماذا:"
   },
   "en": {
    "ui.choose_gov": "Choose a governorate",
@@ -242,7 +247,12 @@
    "ui.claims_none": "This branch holds no published documentary claim that meets the conditions of proof. What this page shows concerns names, places, photographs and the limits of knowledge; it does not by itself document a historical or geographical account of the governorate.",
    "ui.acc": "±",
    "ui.absent": "no value for this field in the record",
-   "ui.desc_absent": "no accompanying description in the record"
+   "ui.desc_absent": "no accompanying description in the record",
+   "ui.claims_note_tpl": "This branch holds {n} published documentary claims, each tied to a named source and a stated locator within it. Claims the quotation could not carry were not published, and what remains undocumented is stated as such.",
+   "ui.claims_title": "Documentary claims",
+   "ui.claim_quote": "The passage it rests on",
+   "ui.claim_locator": "Locator",
+   "ui.claim_why": "What was removed and why:"
   }
  },
  "names": {

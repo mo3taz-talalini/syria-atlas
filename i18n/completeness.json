@@ -2,8 +2,8 @@
  "ar": {
   "percent": 100,
   "strings": {
-   "have": 108,
-   "of": 108,
+   "have": 113,
+   "of": 113,
    "missing": []
   },
   "entities": {
@@ -17,13 +17,13 @@
    "missing": []
   },
   "limits": {
-   "have": 7,
-   "of": 7,
+   "have": 8,
+   "of": 8,
    "missing": []
   },
   "claims": {
-   "have": 25,
-   "of": 25,
+   "have": 45,
+   "of": 45,
    "missing": []
   },
   "places": {
@@ -38,10 +38,10 @@
   }
  },
  "en": {
-  "percent": 100,
+  "percent": 91.8,
   "strings": {
-   "have": 108,
-   "of": 108,
+   "have": 113,
+   "of": 113,
    "missing": []
   },
   "entities": {
@@ -56,13 +56,36 @@
   },
   "limits": {
    "have": 7,
-   "of": 7,
-   "missing": []
+   "of": 8,
+   "missing": [
+    "limit:lat-held-claims"
+   ]
   },
   "claims": {
    "have": 25,
-   "of": 25,
-   "missing": []
+   "of": 45,
+   "missing": [
+    "claim:lat-cs2",
+    "claim:lat-cs3",
+    "claim:lat-cs4",
+    "claim:lat-cs5",
+    "claim:lat-cs6",
+    "claim:lat-h1",
+    "claim:lat-h2",
+    "claim:lat-h3",
+    "claim:lat-h5",
+    "claim:lat-ha1",
+    "claim:lat-ha2",
+    "claim:lat-ha3",
+    "claim:lat-ha5",
+    "claim:lat-pn1",
+    "claim:lat-pn2",
+    "claim:lat-pn3",
+    "claim:lat-pn6",
+    "claim:lat-se1",
+    "claim:lat-se2",
+    "claim:lat-se3"
+   ]
   },
   "places": {
    "have": 8,
