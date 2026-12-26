@@ -166,7 +166,7 @@ h1.title{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,11
 .apparatus{margin:90px 0 0;border-top:1px solid var(--rule);padding-top:26px}
 .ah{font-family:var(--font-display);font-size:clamp(24px,5vw,32px);font-weight:400;margin:40px 0 14px}
 .reg{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.8}
-.reg li{display:block;padding:10px 0;border-bottom:1px solid var(--rule)}
+.reg li{display:block;padding:10px 0;border-bottom:1px solid var(--rule);scroll-margin-top:72px}
 .reg .pub{margin-inline-end:10px}
 .reg .ttl{color:var(--ink-2);margin-inline-start:.5em}
 .reg .meta{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin-top:5px;font-size:12px;color:var(--ink-2)}
@@ -413,7 +413,28 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
   color:var(--accent);font-variant-numeric:lining-nums;text-align:center}
 .inv-k{font-size:13.5px;line-height:1.65;color:var(--ink-2)}
 /* a jump lands below the sticky breadcrumb, not under it */
-#gov-claims,#gov-geo,#gov-plates,#gov-limits{scroll-margin-top:72px}
+#gov-places,#gov-claims,#gov-geo,#gov-plates,#gov-limits,#gov-sources{scroll-margin-top:72px}
+/* The contents strip: the page's sections in page order, names only, held to
+   one row of about 40 px. The names run wider than a phone, so the row
+   scrolls sideways rather than growing into a second block. */
+.toc{margin:10px 0 0;border-bottom:1px solid var(--rule)}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;gap:16px;overflow-x:auto;
+  white-space:nowrap;scrollbar-width:none}
+.toc ul::-webkit-scrollbar{display:none}
+.toc a{display:inline-block;padding:7px 0 9px;font-size:12.5px;color:var(--ink-2);text-decoration:none}
+.toc a:hover,.toc a:focus-visible{color:var(--ink)}
+/* the places come before the pictures now: the page's exits are its opening */
+.places{margin:26px 0 0}
+.places .next{margin:0}
+/* The sources sit behind a disclosure, closed: one line that counts them.
+   Closed it costs about 45 px; open it is the list, grouped by kind. */
+.sources{margin:44px 0 0}
+.src-disc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.src-disc summary{cursor:pointer;padding:12px 0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.src-disc[open] summary{color:var(--ink)}
+.src-group{margin:20px 0 0}
+.src-group:last-child{padding-bottom:16px}
+.src-group h3{font-size:11.5px;letter-spacing:.1em;color:var(--ink-2);margin:0 0 2px;font-weight:400}
 .geo-acc{color:var(--ink-muted);font-size:11px;white-space:nowrap}
 .mk-lead{stroke:var(--accent);stroke-width:.8;opacity:.7}
 .mk-true{fill:var(--accent);opacity:.9}

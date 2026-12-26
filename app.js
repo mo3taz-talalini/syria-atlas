@@ -215,12 +215,14 @@
     var marked = (geo.match(/class="geo-c"/g) || []).length;
     var plates = groups.reduce(function(n, gr){ return n + gr.imgs.length; }, 0);
     var limits = (limitsHtml.match(/<li[ >]/g) || []).length;
+    /* in the order the sections run: the map, the pictures, the claims, the
+       limits. The counts are unchanged; only the order follows the page. */
     var rows = [];
-    if (cl.length) rows.push(['#gov-claims', cl.length,
-      withLoc === cl.length ? T('ui.inv_claims_all') : T('ui.inv_claims_some', { n: withLoc })]);
     if (marks) rows.push(['#gov-geo', marks,
       marked === marks ? T('ui.inv_geo_all') : T('ui.inv_geo_some', { n: marked })]);
     if (plates) rows.push(['#gov-plates', plates, T('ui.inv_plates')]);
+    if (cl.length) rows.push(['#gov-claims', cl.length,
+      withLoc === cl.length ? T('ui.inv_claims_all') : T('ui.inv_claims_some', { n: withLoc })]);
     if (limits) rows.push(['#gov-limits', limits, T('ui.inv_limits')]);
     if (!rows.length) return '';
     return '<nav class="inv" aria-label="' + T('ui.inv_label') + '"><ul class="inv-list">' +
@@ -232,7 +234,6 @@
   function renderGov(gid){
     var g = E['gov:' + gid];
     if (!g) return;
-    recordIds = null;   /* no records section on a governorate page */
     var el = document.getElementById('level-gov');
     var imgs = imagesOf(g.id);
     var kids = kidsOf(g.id);
@@ -243,47 +244,75 @@
         '<span class="small">' + (k.level === 'city' ? T('ui.city') : T('ui.kicker.landmark')) + '</span></a></li>';
     });
     var prov = (g.name_ar_status === 'provisional');
-    var head = '<div class="gov-head"><div class="gov-titles">' +
-      '<p class="kicker">' + T('ui.governorate') + '</p>' +
-      '<h1 class="title">' + N(g.id) + '</h1>' +
-      (prov ? '<p class="prov">' + T('ui.prov_name') + '</p>' : '') +
-      '</div></div>';
-    var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
-    var heroHtml = hero ? '<figure class="hero">' +
-      (hasAsset(hero.tile || hero.local)
-        ? '<img src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '">'
-        : '') +
-      '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
-      '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
-    /* the archive's own geometry, cloned from the national map, cropped to
-       the places this governorate has coordinates for */
-    var geo = geoBlock(String(g.id).replace(/^gov:/, ''), kids);
     /* plates as a sequence, grouped by what they show */
-    var groups = [], seen = {};
+    var groups = [];
     groups.push({ id: g.id, imgs: imgs.slice(1) });
     kids.forEach(function(k){
       var ks = imagesOf(k.id);
       if (ks.length) groups.push({ id: k.id, imgs: ks });
     });
-    var seq = groups.filter(function(gr){ return gr.imgs.length; }).map(function(gr){
-      return '<h2 class="seq-h">' + N(gr.id) + '</h2>' +
-        gr.imgs.map(function(i){ return plate(i, false); }).join('');
-    }).join('');
     var branchIds = [g.id].concat(kids.map(function(k){ return k.id; }));
     var cl = branchClaims(branchIds);
-    var claimsNote = '<p class="claims-note">' + T('ui.claims_note_tpl').replace('{n}', cl.length) + '</p>';
-    var claimsSec = cl.length
-      ? '<section class="claims" id="gov-claims"><h2 class="sec-h">' + T('ui.claims_title') + '</h2><ul class="cl-list">' +
-        cl.map(claimBlock).join('') + '</ul></section>'
-      : '';
-    var limitsHtml = limitsBlock(g.id, true);
-    var platesSec = seq ? '<h2 class="sec-h" id="gov-plates">' + T('ui.plates_title') + '</h2>' + seq : '';
-    el.innerHTML = head + heroHtml + rec + claimsNote + inventory(cl, geo, groups, limitsHtml) +
-      claimsSec + geo + platesSec +
-      nextList(rows, kids.length ? T('ui.into_gov') : '') +
-      (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
-      limitsHtml +
-      '<p class="alt"><a href="#/index/' + g.site_id + '">' + T('ui.gov_index') + ' ←</a></p>';
+
+    /* The page is built twice. The first pass writes it with no records on it
+       and collects every source the page cites; the footer then holds those
+       records, and the second pass writes each citation as a link to the
+       record it names. What is listed at the foot is exactly what is cited
+       above it, because it is the same walk. */
+    var cited = [];
+    function build(){
+      var head = '<div class="gov-head"><div class="gov-titles">' +
+        '<p class="kicker">' + T('ui.governorate') + '</p>' +
+        '<h1 class="title">' + N(g.id) + '</h1>' +
+        (prov ? '<p class="prov">' + T('ui.prov_name') + '</p>' : '') +
+        '</div></div>';
+      var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
+      var heroHtml = hero ? '<figure class="hero">' +
+        (hasAsset(hero.tile || hero.local)
+          ? '<img src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '">'
+          : '') +
+        '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
+        '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
+      /* the archive's own geometry, cloned from the national map, cropped to
+         the places this governorate has coordinates for */
+      var geo = geoBlock(String(g.id).replace(/^gov:/, ''), kids);
+      var seq = groups.filter(function(gr){ return gr.imgs.length; }).map(function(gr){
+        return '<h2 class="seq-h">' + N(gr.id) + '</h2>' +
+          gr.imgs.map(function(i){ return plate(i, false); }).join('');
+      }).join('');
+      var claimsNote = '<p class="claims-note">' + T('ui.claims_note_tpl').replace('{n}', cl.length) + '</p>';
+      var claimsSec = cl.length
+        ? '<section class="claims" id="gov-claims"><h2 class="sec-h">' + T('ui.claims_title') + '</h2><ul class="cl-list">' +
+          cl.map(claimBlock).join('') + '</ul></section>'
+        : '';
+      var limitsHtml = limitsBlock(g.id, true);
+      var platesSec = seq ? '<h2 class="sec-h" id="gov-plates">' + T('ui.plates_title') + '</h2>' + seq : '';
+      var places = kids.length
+        ? '<div class="places" id="gov-places">' + nextList(rows, T('ui.into_gov')) + '</div>'
+        : (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>');
+      var inv = inventory(cl, geo, groups, limitsHtml);
+      var tocItems = [];
+      if (kids.length) tocItems.push(['#gov-places', T('ui.into_gov')]);
+      if (geo) tocItems.push(['#gov-geo', T('ui.geo_title')]);
+      if (platesSec) tocItems.push(['#gov-plates', T('ui.plates_title')]);
+      if (claimsSec) tocItems.push(['#gov-claims', T('ui.claims_title')]);
+      if (limitsHtml) tocItems.push(['#gov-limits', T('ui.limits')]);
+      if (cited.length) tocItems.push(['#gov-sources', T('ui.records')]);
+      return { head: head, hero: heroHtml, rec: rec, note: claimsNote, inv: inv,
+        toc: tocStrip(tocItems), places: places, geo: geo, plates: platesSec,
+        claims: claimsSec, limits: limitsHtml,
+        alt: '<p class="alt"><a href="#/index/' + g.site_id + '">' + T('ui.gov_index') + ' ←</a></p>' };
+    }
+    recordIds = null; citedIds = {};
+    build();
+    cited = Object.keys(citedIds).sort();
+    citedIds = null;
+    recordIds = {};
+    cited.forEach(function(id){ recordIds[id] = 1; });
+    var page = build();
+    el.innerHTML = page.head + page.hero + page.rec + page.note + page.inv + page.toc +
+      page.places + page.geo + page.plates + page.claims + page.limits +
+      sourcesFooter(cited) + page.alt;
     Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
   }
 
@@ -413,6 +442,7 @@
      link only where its target exists in the document; elsewhere it is the
      same words without an anchor that goes nowhere. */
   var recordIds = null;
+  var citedIds = null;   /* collected while a page is built, for its footer */
   function recordIdsFor(structs){
     var used = {};
     structs.forEach(function(s){
@@ -422,6 +452,7 @@
     return used;
   }
   function srcLink(id){
+    if (citedIds) citedIds[id] = 1;
     var label = '<bdi>' + srcLabel(id) + '</bdi>';
     return (recordIds && recordIds[id])
       ? '<a class="srclink" href="#src-' + srcKey(id) + '">' + label + '</a>'
@@ -518,6 +549,52 @@
     return {own: own, related: rel};
   }
 
+  /* one record entry: the same form inline citations name and the same form
+     the page footer lists, with the id an inline citation points at */
+  function regItem(id){
+    var x = S[id] || {};
+    return '<li id="src-' + srcKey(id) + '"><span class="pub">' + (x.publisher || id) + '</span>' +
+      (x.title ? ' <span class="ttl">' + x.title + '</span>' : '') +
+      '<span class="meta">' +
+      (x.url ? '<a class="url" dir="ltr" href="' + x.url + '" rel="noopener">' + x.url + '</a>'
+             : '<span class="unk">' + T('ui.no_link') + '</span>') +
+      (x.accessed ? '<span class="acc">' + T('ui.accessed') + ' ' + x.accessed + '</span>' : '') +
+      '<span class="held">' + (x.held ? T('ui.held') : T('ui.unheld')) + '</span></span></li>';
+  }
+  /* What kind of source an id is, read from the records rather than from its
+     name: a source an image cites is an image record, one a coordinate cites
+     is a coordinate source, and anything else the page cites is documentary. */
+  function sourceKind(id){
+    if ((D.images || []).some(function(i){ return i.source === id; })) return 'image';
+    if ((D.places || []).some(function(p){
+      return (p.assertions || []).some(function(a){ return a.source === id; });
+    })) return 'coord';
+    return 'doc';
+  }
+  /* The sources this page cites, listed once at the foot behind a closed
+     disclosure: closed it is one line that counts them, open it is the whole
+     list, grouped by what kind of source each one is. */
+  function sourcesFooter(ids){
+    if (!ids.length) return '';
+    var order = [['doc', T('ui.src_group_claims')], ['coord', T('ui.src_group_coords')],
+                 ['image', T('ui.src_group_images')]];
+    var by = { doc: [], coord: [], image: [] };
+    ids.forEach(function(id){ by[sourceKind(id)].push(id); });
+    var body = order.filter(function(gr){ return by[gr[0]].length; }).map(function(gr){
+      return '<div class="src-group"><h3>' + gr[1] + '</h3><ol class="reg">' +
+        by[gr[0]].map(regItem).join('') + '</ol></div>';
+    }).join('');
+    return '<section class="sources" id="gov-sources"><details class="src-disc">' +
+      '<summary>' + T('ui.src_summary', { n: ids.length }) + '</summary>' + body +
+      '</details></section>';
+  }
+  /* names only, no counts: the page's own sections, in the order they run */
+  function tocStrip(items){
+    if (!items.length) return '';
+    return '<nav class="toc" aria-label="' + T('ui.toc_label') + '"><ul>' +
+      items.map(function(it){ return '<li><a href="' + it[0] + '">' + it[1] + '</a></li>'; }).join('') +
+      '</ul></nav>';
+  }
   function apparatus(structs, lid){
     var used = recordIdsFor(structs), noCap = 0, noHolder = 0, total = 0, unheld = {};
     structs.forEach(function(s){
@@ -527,16 +604,7 @@
       });
     });
     Object.keys(used).forEach(function(id){ if (!(S[id] && S[id].held)) unheld[id] = 1; });
-    var reg = Object.keys(used).sort().map(function(id){
-      var x = S[id] || {};
-      return '<li id="src-' + srcKey(id) + '"><span class="pub">' + (x.publisher || id) + '</span>' +
-        (x.title ? ' <span class="ttl">' + x.title + '</span>' : '') +
-        '<span class="meta">' +
-        (x.url ? '<a class="url" dir="ltr" href="' + x.url + '" rel="noopener">' + x.url + '</a>'
-               : '<span class="unk">' + T('ui.no_link') + '</span>') +
-        (x.accessed ? '<span class="acc">' + T('ui.accessed') + ' ' + x.accessed + '</span>' : '') +
-        '<span class="held">' + (x.held ? T('ui.held') : T('ui.unheld')) + '</span></span></li>';
-    }).join('');
+    var reg = Object.keys(used).sort().map(regItem).join('');
     return '<section class="apparatus"><h2 class="ah">' + T('ui.records') + '</h2><ol class="reg">' + reg + '</ol>' +
       '<h2 class="ah">' + T('ui.unknowns') + '</h2><ul class="unknowns">' +
       '<li>' + T('tpl.unknowns.nocap', {n: noCap, total: total}) + '</li>' +
@@ -1275,7 +1343,20 @@
   var routeToken = 0;
   function route(){
     var h = (routeOverride || location.hash || '#/').replace(/^#/, '') || '/';
-    if (anchorHash(h)) return;
+    if (anchorHash(h)){
+      /* a citation can point at a record inside a closed disclosure: the
+         browser cannot scroll to something that is not there, so open it
+         first and then go */
+      var t = document.getElementById(h);
+      if (t && t.closest){
+        var d = t.closest('details');
+        if (d && !d.open){
+          d.open = true;
+          setTimeout(function(){ t.scrollIntoView(); }, 0);
+        }
+      }
+      return;
+    }
     var next = levelOf(h);
     var back = lastLevel !== null && ORDER[next] < ORDER[lastLevel];
     var tok = ++routeToken;
