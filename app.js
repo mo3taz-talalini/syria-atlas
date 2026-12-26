@@ -618,7 +618,7 @@
     if (!items.length) return '';
     return '<nav class="toc" aria-label="' + T('ui.toc_label') + '"><ul>' +
       items.map(function(it){ return '<li><a href="' + it[0] + '">' + it[1] + '</a></li>'; }).join('') +
-      '</ul></nav>';
+      '</ul><span class="toc-prog" aria-hidden="true"></span></nav>';
   }
   function apparatus(structs, lid){
     var used = recordIdsFor(structs), noCap = 0, noHolder = 0, total = 0, unheld = {};
@@ -984,12 +984,15 @@
     themeBtn.textContent = t === 'night' ? '☀' : '☾';
     themeBtn.setAttribute('aria-label', t === 'night' ? T('ui.day_mode') : T('ui.night_mode'));
   }
-  /* The theme switch: the ground moves, the ink does not. The ground travels
-     only as far as contrast with the current ink stays at 4.5:1 or better,
-     then everything switches at once in one frame. No frame shows day ink on
-     night ground or the reverse. */
+  /* The theme switch: a hard-edged circle of the new theme opens from the
+     point the finger pressed and wipes the old one away. The edge is the
+     edge: no blur, no fade, no crossfade. The swap lands under full coverage,
+     so no frame shows day ink on night ground or the reverse. */
   var ThemeSwitch = (function(){
     var busy = false;
+    var press = null;          /* where the last press landed, in viewport px */
+    var WIPE_MS = 350;
+    var WIPE_EASE = 'cubic-bezier(.22,.68,.36,1)';   /* fast at the start, settles */
     function write(t){
       var root = document.documentElement;
       root.setAttribute('data-theme', t);
@@ -998,33 +1001,63 @@
       if (meta) meta.setAttribute('content', t === 'night' ? '#0E0C08' : '#F3EEE2');
       themeGlyph();
     }
+    function point(origin){
+      if (press && press.x != null){ var p = press; press = null; return p; }
+      var r = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+      if (r) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+      return {x: window.innerWidth / 2, y: window.innerHeight / 2};
+    }
+    function reach(p){
+      var w = Math.max(window.innerWidth, 1), h = Math.max(window.innerHeight, 1);
+      return Math.hypot(Math.max(p.x, w - p.x), Math.max(p.y, h - p.y)) + 2;
+    }
+    function frames(p){
+      return ['circle(0px at ' + p.x + 'px ' + p.y + 'px)',
+              'circle(' + reach(p) + 'px at ' + p.x + 'px ' + p.y + 'px)'];
+    }
     function to(target, origin){
-      if (busy) return false;
       var root = document.documentElement;
-      if (REDUCED || !root.animate){ write(target); return true; }
+      var t = target || (themeNow() === 'night' ? 'day' : 'night');
+      var p = point(origin);
+      /* the authority's rule: the final state, instantly */
+      if (REDUCED || !root.animate){ write(t); return true; }
+      if (busy) return false;
       busy = true;
-      if (origin) origin.classList.add('is-press');
-      setTimeout(function(){ if (origin) origin.classList.remove('is-press'); }, 70);
-      var mid = target === 'night' ? '#E8E0CC' : '#1C1A15';
-      var ground = document.createElement('div');
-      ground.className = 'ground-ramp';
-      ground.style.background = mid;
-      document.body.appendChild(ground);
-      requestAnimationFrame(function(){ ground.classList.add('on'); });
-      setTimeout(function(){
-        root.classList.add('ink-swap');
-        write(target);
-        requestAnimationFrame(function(){
-          root.classList.remove('ink-swap');
-          ground.classList.remove('on');
-          setTimeout(function(){ ground.remove(); busy = false; }, 60);
-        });
-      }, 290);
+      var done = function(){ busy = false; };
+      if (document.startViewTransition){
+        root.classList.add('vt-theme');
+        var landed = false;
+        var land = function(){
+          if (landed) return;
+          landed = true;
+          root.classList.remove('vt-theme');
+          done();
+        };
+        /* if the transition cannot start in this frame, land at once */
+        var guard = setTimeout(function(){ write(t); land(); }, 150);
+        var vt = document.startViewTransition(function(){ write(t); });
+        vt.ready.then(function(){
+          clearTimeout(guard);
+          var a = root.animate({clipPath: frames(p)},
+            {duration: WIPE_MS, easing: WIPE_EASE, fill: 'forwards',
+             pseudoElement: '::view-transition-new(root)'});
+          a.finished.then(land, land);
+        }, function(){ clearTimeout(guard); land(); });
+        return true;
+      }
+      /* no transition engine: the swap is the whole interaction */
+      write(t);
+      done();
       return true;
     }
-    return {to: to, busy: function(){ return busy; }};
+    return {to: to, busy: function(){ return busy; },
+            pressAt: function(p){ press = p; }};
   })();
   if (themeBtn){
+    /* the circle starts where the finger landed, not at the screen's centre */
+    themeBtn.addEventListener('pointerdown', function(ev){
+      ThemeSwitch.pressAt({x: ev.clientX, y: ev.clientY});
+    }, {passive: true});
     themeBtn.addEventListener('click', function(){
       if (longPressed){ longPressed = false; return; }
       ThemeSwitch.to(themeNow() === 'night' ? 'day' : 'night', themeBtn);
@@ -1554,4 +1587,295 @@ document.addEventListener('click', function(ev){
     });
   }, {rootMargin: '-10% 0px -10% 0px'});
   document.querySelectorAll('.rd-p').forEach(function(p){ io.observe(p); });
+})();
+
+
+/* The contents strip: which section the reader is in, and a connector that
+   grows from the completed step toward the next one. Reader-driven only: it
+   moves when the page moves, never on its own. The labels stay where they are. */
+(function(){
+  var nav = null, items = [], prog = null, segs = [], cur = -1, lastT = 0;
+  function reduced(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function rowTop(r){ return Math.round(r.top); }
+  /* the labels' own rows: the strip wraps at 390, and one left/width pair
+     cannot describe a step that leaves the row it started on */
+  function rows(){
+    var out = [];
+    items.forEach(function(li){
+      var r = li.getBoundingClientRect(), t = rowTop(r);
+      var row = out.filter(function(x){ return Math.abs(x.top - t) < 2; })[0];
+      if (!row){ row = {top: t, items: []}; out.push(row); }
+      row.items.push({li: li, r: r});
+    });
+    out.sort(function(a, b){ return a.top - b.top; });
+    return out;
+  }
+  /* one segment per row the step crosses, drawn on that row's baseline */
+  function segsFor(i){
+    if (!items.length) return [];
+    var base = nav.getBoundingClientRect();
+    var a = items[Math.max(0, i - 1)].getBoundingClientRect();
+    var b = items[i].getBoundingClientRect();
+    var out = [];
+    function push(x1, x2, r){
+      var left = Math.min(x1, x2) - base.left, w = Math.abs(x2 - x1);
+      out.push({left: left, width: Math.max(2, w), top: r.bottom - base.top - 1});
+    }
+    if (i === 0){ push(a.left, a.right, a); return out; }
+    if (Math.abs(a.top - b.top) < 2){ push(a.left, b.left, a); return out; }
+    /* the step leaves its row: run to the end of that row, then from the start
+       of the next row to the label the reader is in */
+    var rs = rows(), ra = null, rb = null;
+    rs.forEach(function(row){
+      row.items.forEach(function(it){
+        if (it.li === items[Math.max(0, i - 1)]) ra = row;
+        if (it.li === items[i]) rb = row;
+      });
+    });
+    if (!ra || !rb) { push(a.left, b.left, a); return out; }
+    var aEnd = a.left;
+    ra.items.forEach(function(it){ aEnd = Math.min(aEnd, it.r.left); });
+    push(a.left, aEnd, a);
+    var bStart = b.right;
+    rb.items.forEach(function(it){ bStart = Math.max(bStart, it.r.right); });
+    push(bStart, b.left, b);
+    return out;
+  }
+  /* the reader's place is the place of the SECTION, not of the label: the
+     labels all sit on the strip, so measuring them would read the whole strip
+     as passed the moment the strip scrolls away */
+  function targets(){
+    return items.map(function(li){
+      var a = li.querySelector('a');
+      var id = a ? (a.getAttribute('href') || '').replace(/^#/, '') : '';
+      return id ? document.getElementById(id) : null;
+    });
+  }
+  function paint(){
+    if (!nav || !items.length || !prog) return;
+    var line = window.innerHeight * 0.42, idx = 0;
+    var secs = targets();
+    for (var i = 0; i < secs.length; i++){
+      if (secs[i] && secs[i].getBoundingClientRect().top <= line) idx = i;
+    }
+    /* the end of the page is the last section, whether or not its top ever
+       crossed the line. 24 px: a fraction of a line of text, so it cannot fire
+       while an earlier section still has something to read, and wide enough to
+       survive fractional scroll positions and a phone's rubber-band overscroll,
+       where the maximum scroll can be a few pixels off. */
+    var sc = document.scrollingElement || document.documentElement;
+    var maxY = Math.max(0, sc.scrollHeight - window.innerHeight);
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (items.length && maxY - y <= 24) idx = items.length - 1;
+    if (idx === cur) return;
+    cur = idx;
+    items.forEach(function(li, j){
+      var a = li.querySelector('a');
+      if (!a) return;
+      if (j === idx) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    var gs = segsFor(idx);
+    if (!gs.length) return;
+    while (segs.length < gs.length){
+      var el = document.createElement('i');
+      el.className = 'toc-seg';
+      prog.appendChild(el);
+      segs.push(el);
+    }
+    segs.forEach(function(el, k){
+      var g = gs[k];
+      if (!g){ el.classList.remove('on'); return; }
+      el.style.left = g.left + 'px';
+      el.style.width = g.width + 'px';
+      el.style.top = g.top + 'px';
+      el.classList.add('on');
+    });
+    prog.classList.add('on');
+  }
+  /* read on the scroll itself, at most once every 60 ms: a throttled frame can
+     be skipped, and a connector that lags the reader is worse than none */
+  function tick(){
+    var now = Date.now();
+    if (now - lastT < 60) return;
+    lastT = now;
+    paint();
+  }
+  function wire(){
+    var n = document.querySelector('.toc');
+    if (!n || n === nav) return;
+    nav = n;
+    items = Array.prototype.slice.call(n.querySelectorAll('li'));
+    prog = n.querySelector('.toc-prog');
+    if (!prog){
+      prog = document.createElement('span');
+      prog.className = 'toc-prog';
+      prog.setAttribute('aria-hidden', 'true');
+      n.appendChild(prog);
+    }
+    segs = [];
+    if (reduced()) prog.classList.add('is-still');
+    cur = -1;
+    paint();
+  }
+  window.addEventListener('scroll', tick, {passive: true});
+  window.addEventListener('resize', function(){ if (nav){ cur = -1; tick(); } });
+  document.addEventListener('hashchange', function(){ setTimeout(wire, 60); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+  new MutationObserver(function(){
+    if (document.querySelector('.toc') !== nav) wire();
+  }).observe(document.documentElement, {childList: true, subtree: true});
+  /* a reading for the harness, so a measurement need not guess at internals */
+  window.__tocState = function(){
+    return {current: cur, segs: segs.map(function(el){
+      return {left: el.style.left, width: el.style.width, top: el.style.top, on: el.classList.contains('on')};
+    })};
+  };
+})();
+
+/* A selected passage: a small toolbar above it. Two actions, no more: copy
+   the words, or open the source the sentence rests on. It stays off
+   photographs, coordinates, citations and limits statements. */
+(function(){
+  var bar = null, down = null, downAt = 0, lastTap = 0, moved = false, hideTimer = 0;
+  function reduced(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function TT(k){ return window.I18N ? window.I18N.T(k) : k; }
+  function hide(){
+    if (!bar) return;
+    var b = bar; bar = null;
+    if (reduced()){ b.remove(); return; }
+    b.classList.remove('on');
+    setTimeout(function(){ b.remove(); }, 140);
+  }
+  function legacyCopy(txt){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copied(btn, txt){
+    btn.textContent = TT('ui.sel_copied');
+    btn.classList.add('is-done');
+    if (bar) bar.dataset.copied = '1';
+    if (bar) bar.dataset.copiedLen = String(txt.length);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 1100);
+  }
+  function copy(btn, txt){
+    /* the confirmation is the reader's only evidence, and a clipboard write can
+       be refused for reasons they cannot see: show it, then try the clipboard */
+    copied(btn, txt);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(null, function(){ legacyCopy(txt); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(txt);
+  }
+  function place(rect){
+    if (!bar) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var bw = bar.offsetWidth, bh = bar.offsetHeight;
+    var top = rect.top - bh - 10;
+    if (top < 8) top = Math.min(rect.bottom + 10, vh - bh - 8);
+    var left = rect.left + rect.width / 2 - bw / 2;
+    left = Math.max(8, Math.min(left, vw - bw - 8));
+    bar.style.top = Math.round(top) + 'px';
+    bar.style.left = Math.round(left) + 'px';
+  }
+  function show(range, txt){
+    var rect = range.getBoundingClientRect();
+    if (!rect || (!rect.width && !rect.height)){ hide(); return; }
+    var node = range.startContainer;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    var row = el && el.closest ? el.closest('.rd') : null;
+    var mark = row ? row.querySelector('.mk') : null;
+    if (bar){
+      var old = bar.querySelector('.sel-src');
+      if (old) old.style.display = mark ? '' : 'none';
+      bar.dataset.text = txt;
+      place(rect);
+      return;
+    }
+    bar = document.createElement('div');
+    bar.className = 'selbar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', TT('ui.sel_bar'));
+    bar.dataset.text = txt;
+    var cp = document.createElement('button');
+    cp.type = 'button';
+    cp.className = 'sel-cp';
+    cp.textContent = TT('ui.sel_copy');
+    cp.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      copy(cp, txt);
+    });
+    bar.appendChild(cp);
+    if (mark){
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'sel-src';
+      sb.textContent = TT('ui.sel_source');
+      sb.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        if (mark.getAttribute('aria-expanded') !== 'true') mark.click();
+        var panel = document.getElementById(mark.getAttribute('aria-controls'));
+        hide();
+        if (panel) setTimeout(function(){
+          panel.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'});
+        }, 0);
+      });
+      bar.appendChild(sb);
+    }
+    document.body.appendChild(bar);
+    place(rect);
+    if (reduced()) bar.classList.add('on');
+    else requestAnimationFrame(function(){ if (bar) bar.classList.add('on'); });
+  }
+  document.addEventListener('pointerdown', function(ev){
+    if (bar && !bar.contains(ev.target)) hide();
+    down = {x: ev.clientX, y: ev.clientY};
+    downAt = Date.now();
+    moved = false;
+  }, true);
+  document.addEventListener('pointermove', function(ev){
+    if (down && (Math.abs(ev.clientX - down.x) > 8 || Math.abs(ev.clientY - down.y) > 8)){
+      moved = true;
+      lastTap = 0;   /* a drag is not a tap: it may summon the toolbar at once */
+    }
+  }, true);
+  document.addEventListener('pointerup', function(){
+    if (down && !moved && Date.now() - downAt < 350) lastTap = Date.now();
+    down = null;
+  }, true);
+  document.addEventListener('selectionchange', function(){
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed){ hide(); return; }
+    var txt = String(sel.toString() || '').trim();
+    if (txt.length < 3){ hide(); return; }
+    /* a stray double-tap selects a word and summons nothing */
+    if (Date.now() - lastTap < 600){ hide(); return; }
+    var range = sel.getRangeAt(0);
+    var node = range.startContainer;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || !el.closest || !el.closest('main')){ hide(); return; }
+    if (el.closest('figure, .plate, .coords, .limitlist, .src, .reg, .apparatus')){ hide(); return; }
+    show(range, txt);
+  });
+  window.addEventListener('scroll', function(){ if (bar) hide(); }, {passive: true});
 })();
