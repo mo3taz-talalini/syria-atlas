@@ -1881,75 +1881,78 @@ document.addEventListener('click', function(ev){
 })();
 
 
-/* Depth without a camera: a few still layers travel at fractions of the scroll.
+/* Depth without a camera: still layers travel at fractions of the scroll.
    Transform only, never a filter: a blurred layer over a moving one re-renders
    everything beneath it every frame, and that is what turns a phone into a
-   slideshow. The type never moves; only the ground does. */
+   slideshow. The type never moves; only the ground does.
+
+   THE RULE THIS CODE OBEYS: no layer may reach the end of its travel while it
+   is still on screen. Travel is therefore a proportion of the layer's own
+   height, and it is spent across the whole range over which the layer is
+   visible, so a layer that is on screen is always still moving. A fixed pixel
+   travel is a constant, and a page is not. */
 (function(){
-  var wash = null, layers = [], running = false, queued = false;
+  var layers = [];
   function reduced(){
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
-  /* the page's own ground, in its own layer: the body keeps its wash, this one
-     is the same gradient and travels, so at rest the two are one picture */
-  function makeWash(){
-    if (wash) return wash;
-    wash = document.createElement('div');
-    wash.className = 'wash-plx';
-    wash.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(wash, document.body.firstChild);
-    return wash;
+  /* the window in which the reader can see the layer at all */
+  function window0(top, h, vh){
+    var enter = top - vh;           /* its top touches the bottom of the screen */
+    var leave = top + h;            /* its bottom leaves the top of the screen */
+    /* an element already on screen when the page opens has no entering phase
+       the reader can see: its range starts at the top of the page, so that it
+       begins at zero offset rather than part way through */
+    if (enter < 0) enter = 0;
+    return [enter, leave > enter ? leave : enter + 1];
   }
   function measure(){
     layers = [];
-    var vh = window.innerHeight;
-    function add(el, ratio, scale, clamp){
+    var vh = window.innerHeight, y = window.scrollY || 0;
+    function add(el, travelPx, scale, frame){
       if (!el) return;
-      var r = el.getBoundingClientRect();
-      layers.push({el: el, ratio: ratio, scale: scale, clamp: clamp,
-                   top: r.top + (window.scrollY || 0), h: r.height, last: null});
+      /* the window is the whole block the reader sees, not just the painted
+         element: the hero's travel must last until its caption has left too */
+      var r = (frame || el).getBoundingClientRect();
+      var top = r.top + y, h = r.height;
+      if (!h) return;
+      var w = window0(top, h, vh);
+      layers.push({el: el, frac: travelPx / h, scale: scale, top: top, h: h,
+                   enter: w[0], span: w[1] - w[0], last: null});
     }
-    add(document.querySelector('.map-shell svg.map'), 0.15, 1.15, 8);
-    add(document.querySelector('figure.hero img'), 0.30, 1.20, 22);
-    var w = makeWash();
-    /* fixed to the viewport: it is in view wherever the reader is, so it has no
-       document position to fall out of */
-    layers.push({el: w, ratio: 0.15, scale: 1, clamp: 70, top: 0, h: vh, fixed: true, last: null});
+    /* 12% of the viewport, spent across the hero's whole visible range: the
+       plate is the layer the reader is looking at first, so it carries the
+       most travel the photograph's own crop will allow */
+    add(document.querySelector('figure.hero img'), 0.12 * vh, 1.45,
+        document.querySelector('figure.hero'));
+    /* 12% of its own height: a locator map is 111 px tall, so its travel is
+       small by construction, not by a number chosen for it */
+    var map = document.querySelector('.map-shell svg.map');
+    add(map, map ? 0.12 * map.getBoundingClientRect().height : 0, 1.24);
     return layers.length;
   }
-  function onScreen(l, y, vh){
-    return l.top + l.h > y - 120 && l.top < y + vh + 120;
-  }
   function frame(){
-    queued = false;
     if (document.hidden) return;
-    var y = window.scrollY || window.pageYOffset || 0, vh = window.innerHeight;
-    var live = false;
+    var y = window.scrollY || window.pageYOffset || 0;
     for (var i = 0; i < layers.length; i++){
       var l = layers[i];
-      if (!l.fixed && !onScreen(l, y, vh)) continue;
-      live = true;
-      var t = (l.top - y + l.h / 2 - vh / 2) * l.ratio;
-      t = Math.max(-l.clamp, Math.min(l.clamp, t));
+      var p = (y - l.enter) / l.span;
+      if (p < 0) p = 0; else if (p > 1) p = 1;   /* only at the edges of sight */
+      var travel = l.frac * l.h;
+      var t = p * travel;
       if (l.last !== null && Math.abs(t - l.last) < 0.5) continue;
       l.last = t;
       l.el.style.transform = 'translate3d(0,' + t.toFixed(2) + 'px,0)' +
         (l.scale !== 1 ? ' scale(' + l.scale + ')' : '');
     }
-    running = live;
   }
-  function tick(){
-    if (!queued){ queued = true; requestAnimationFrame(frame); }
-  }
+  var queued = false;
+  function tick(){ if (!queued){ queued = true; requestAnimationFrame(function(){ queued = false; frame(); }); } }
   function rest(){
-    for (var i = 0; i < layers.length; i++){
-      layers[i].el.style.transform = '';
-      layers[i].last = null;
-    }
+    for (var i = 0; i < layers.length; i++){ layers[i].el.style.transform = ''; layers[i].last = null; }
   }
   function build(){
-    var n = measure();
-    if (!n) return;
+    if (!measure()) return;
     if (reduced()){ rest(); return; }
     for (var i = 0; i < layers.length; i++) layers[i].el.classList.add('plx');
     frame();
@@ -1957,17 +1960,158 @@ document.addEventListener('click', function(ev){
   window.addEventListener('scroll', function(){ if (!reduced()) tick(); }, {passive: true});
   window.addEventListener('resize', function(){ if (!reduced()) build(); });
   window.addEventListener('orientationchange', function(){ if (!reduced()) build(); });
-  document.addEventListener('visibilitychange', function(){
-    if (!document.hidden && !reduced()){ build(); tick(); }
-  });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !reduced()){ build(); tick(); } });
   document.addEventListener('hashchange', function(){ setTimeout(function(){ if (!reduced()) build(); }, 80); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
-  new MutationObserver(function(){
-    var h = document.querySelector('figure.hero img');
-    if (h && layers.length && layers[1] && layers[1].el !== h){ if (!reduced()) build(); }
-  }).observe(document.documentElement, {childList: true, subtree: true});
-  window.__plx = function(){ return {n: layers.length, running: running, layers: layers.map(function(l){
-    return {sel: l.el.getAttribute('data-plx') || l.el.className || l.el.tagName, t: l.last, clamp: l.clamp};
+  window.__plx = function(){ return {n: layers.length, layers: layers.map(function(l){
+    return {sel: l.el.getAttribute('data-plx') || l.el.tagName, t: l.last,
+            enter: l.enter, span: l.span, h: l.h, frac: l.frac};
   })}; };
 })();
+
+/* A selected passage: a small toolbar above it. Two actions, no more: copy
+   the words, or open the source the sentence rests on. It stays off
+   photographs, coordinates, citations and limits statements. */
+(function(){
+  var bar = null, down = null, downAt = 0, lastTap = 0, moved = false, hideTimer = 0;
+  function reduced(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function TT(k){ return window.I18N ? window.I18N.T(k) : k; }
+  function hide(){
+    if (!bar) return;
+    var b = bar; bar = null;
+    if (reduced()){ b.remove(); return; }
+    b.classList.remove('on');
+    setTimeout(function(){ b.remove(); }, 140);
+  }
+  function legacyCopy(txt){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copied(btn, txt){
+    btn.textContent = TT('ui.sel_copied');
+    btn.classList.add('is-done');
+    if (bar) bar.dataset.copied = '1';
+    if (bar) bar.dataset.copiedLen = String(txt.length);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 1100);
+  }
+  function copy(btn, txt){
+    /* the confirmation is the reader's only evidence, and a clipboard write can
+       be refused for reasons they cannot see: show it, then try the clipboard */
+    copied(btn, txt);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(null, function(){ legacyCopy(txt); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(txt);
+  }
+  function place(rect){
+    if (!bar) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var bw = bar.offsetWidth, bh = bar.offsetHeight;
+    var top = rect.top - bh - 10;
+    if (top < 8) top = Math.min(rect.bottom + 10, vh - bh - 8);
+    var left = rect.left + rect.width / 2 - bw / 2;
+    left = Math.max(8, Math.min(left, vw - bw - 8));
+    bar.style.top = Math.round(top) + 'px';
+    bar.style.left = Math.round(left) + 'px';
+  }
+  function show(range, txt){
+    var rect = range.getBoundingClientRect();
+    if (!rect || (!rect.width && !rect.height)){ hide(); return; }
+    var node = range.startContainer;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    var row = el && el.closest ? el.closest('.rd') : null;
+    var mark = row ? row.querySelector('.mk') : null;
+    if (bar){
+      var old = bar.querySelector('.sel-src');
+      if (old) old.style.display = mark ? '' : 'none';
+      bar.dataset.text = txt;
+      place(rect);
+      return;
+    }
+    bar = document.createElement('div');
+    bar.className = 'selbar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', TT('ui.sel_bar'));
+    bar.dataset.text = txt;
+    var cp = document.createElement('button');
+    cp.type = 'button';
+    cp.className = 'sel-cp';
+    cp.textContent = TT('ui.sel_copy');
+    cp.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      copy(cp, txt);
+    });
+    bar.appendChild(cp);
+    if (mark){
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'sel-src';
+      sb.textContent = TT('ui.sel_source');
+      sb.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        if (mark.getAttribute('aria-expanded') !== 'true') mark.click();
+        var panel = document.getElementById(mark.getAttribute('aria-controls'));
+        hide();
+        if (panel) setTimeout(function(){
+          panel.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'});
+        }, 0);
+      });
+      bar.appendChild(sb);
+    }
+    document.body.appendChild(bar);
+    place(rect);
+    if (reduced()) bar.classList.add('on');
+    else requestAnimationFrame(function(){ if (bar) bar.classList.add('on'); });
+  }
+  document.addEventListener('pointerdown', function(ev){
+    if (bar && !bar.contains(ev.target)) hide();
+    down = {x: ev.clientX, y: ev.clientY};
+    downAt = Date.now();
+    moved = false;
+  }, true);
+  document.addEventListener('pointermove', function(ev){
+    if (down && (Math.abs(ev.clientX - down.x) > 8 || Math.abs(ev.clientY - down.y) > 8)){
+      moved = true;
+      lastTap = 0;   /* a drag is not a tap: it may summon the toolbar at once */
+    }
+  }, true);
+  document.addEventListener('pointerup', function(){
+    if (down && !moved && Date.now() - downAt < 350) lastTap = Date.now();
+    down = null;
+  }, true);
+  document.addEventListener('selectionchange', function(){
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed){ hide(); return; }
+    var txt = String(sel.toString() || '').trim();
+    if (txt.length < 3){ hide(); return; }
+    /* a stray double-tap selects a word and summons nothing */
+    if (Date.now() - lastTap < 600){ hide(); return; }
+    var range = sel.getRangeAt(0);
+    var node = range.startContainer;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || !el.closest || !el.closest('main')){ hide(); return; }
+    if (el.closest('figure, .plate, .coords, .limitlist, .src, .reg, .apparatus')){ hide(); return; }
+    show(range, txt);
+  });
+  window.addEventListener('scroll', function(){ if (bar) hide(); }, {passive: true});
+})();
+
+
