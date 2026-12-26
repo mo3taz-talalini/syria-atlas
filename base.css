@@ -448,8 +448,13 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 /* The contents strip: the page's sections in page order, names only, held to
    one row of about 40 px. The names run wider than a phone, so the row
    scrolls sideways rather than growing into a second block. */
-.toc{margin:10px 0 0;border-bottom:1px solid var(--rule);position:sticky;top:36px;z-index:15;
-  background:var(--paper)}
+.toc{margin:10px 0 0;border-bottom:1px solid var(--rule)}
+/* sticky only where it was decided and measured: on a phone the strip is the
+   only way back up a 24,000 px page. Above 819 px it is a plain row until a
+   desktop measurement says otherwise. */
+@media (max-width:819px){
+  .toc{position:sticky;top:36px;z-index:15;background:var(--paper)}
+}
 /* the connector: from the completed step toward the one the reader is in */
 .toc-prog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s linear}
 .toc-prog.on{opacity:1}
@@ -520,8 +525,14 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
    under it cannot move and the scaled photograph cannot spill onto it */
 .hero-frame{display:block;overflow:hidden;position:relative;aspect-ratio:4/5}
 @media (min-width:720px){ .hero-frame{aspect-ratio:16/9} }
-.hero-frame img{height:100%;object-fit:cover}
-.hero-frame img{display:block;width:100%;height:auto;transform-origin:50% 50%}
+/* the frame is the composition and the photograph goes into it: a landscape
+   plate in a 4:5 frame is cropped, never letterboxed. Two faults put a band of
+   page colour under the photograph: height:auto let the plate keep its own
+   ratio inside a taller frame, and the .hero max-height capped it below the
+   frame's height even when it did fill. The percentage height also needs the
+   picture between the frame and the image to have a height of its own. */
+.hero-frame picture{display:block;height:100%}
+.hero-frame img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;transform-origin:50% 50%}
 .hero-frame picture{display:block}
 body[data-level="gov"] .map-shell{overflow:hidden}
 /* no wash layer: a viewport-sized gradient cannot travel a 24,000 px page
@@ -578,4 +589,132 @@ h1.title,.title{font-size:var(--t-hero);font-weight:600}
 }
 @media (prefers-reduced-motion:reduce){
   .pl-stack .pl{transform:none!important;will-change:auto}
+}
+
+/* ---- a documentary set: one room, four plates ---------------------------
+   One plate leads at full size; the other three are ranked under it and
+   step in from the reading edge, so the eye goes round the room instead of
+   across four equal tiles. A single rule down the side carries the numbers.
+   Nothing animates: reduced motion gets the same set, opened directly. */
+.dset{margin:36px 0 0}
+.dset-h{font-size:var(--t-sub);font-weight:600;margin:0 0 8px;line-height:var(--lh-head)}
+.dset-lede{margin:0;color:var(--ink-2);max-width:var(--measure)}
+.dset-open{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:18px 0 0;
+  padding:12px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:6px;
+  font:inherit;font-size:var(--t-body);color:var(--ink);text-align:start;cursor:pointer}
+.dset-open:hover{border-color:var(--ink-2)}
+.dset-open:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dset-open-t{font-weight:600}
+.dset-open-s{margin-inline-start:auto;font-size:var(--t-label);color:var(--ink-2);white-space:nowrap}
+@media (min-width:720px){
+  /* on a wide screen the control is a text link, still 44 px to hit */
+  .dset-open{display:inline-flex;width:auto;min-height:44px;padding:11px 0;background:none;
+    border:0;border-bottom:1px solid var(--ink-2);border-radius:0;color:var(--ink)}
+  .dset-open:hover{border-bottom-color:var(--ink)}
+  .dset-open-s{margin:0}
+}
+.dset-body{margin:26px 0 0}
+.dset-note{margin:0 0 22px;color:var(--ink-2);max-width:var(--measure)}
+.dset-seq{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--rule)}
+.dset-pl{position:relative;margin:0 0 28px;padding-inline-start:26px;min-width:0}
+.dset-pl:last-child{margin-bottom:0}
+.dset-pl figure{margin:0}
+.dset-img{display:block;position:relative;background:var(--surface-2)}
+.dset-img img{display:block;width:100%;height:auto}
+.dset-no{display:block;font-size:var(--t-label);font-weight:500;color:var(--ink-2);
+  letter-spacing:.04em;margin:0 0 5px}
+.dset-pl .cap{display:block;margin:0;font-size:var(--t-caption);line-height:var(--lh-body)}
+.dset-fr{display:block;margin:5px 0 0;font-size:var(--t-data);font-weight:500;color:var(--ink-muted)}
+.dset-meta{display:block;margin:7px 0 0;font-size:var(--t-data);font-weight:500;color:var(--ink-2)}
+.dset-meta a{color:inherit}
+.dset-credit{margin:22px 0 0;color:var(--ink-2)}
+/* subordinate by size: the room's other three walls are read, not displayed */
+.dset-pl:not(.is-lead){width:min(100%,74%)}
+.dset-pl.is-lead{width:100%}
+@media (min-width:720px){
+  .dset-pl{padding-inline-start:34px}
+  .dset-pl.is-lead{width:min(100%,600px)}
+  .dset-pl:nth-child(2){width:min(100%,470px);margin-inline-start:9%}
+  .dset-pl:nth-child(3){width:min(100%,410px);margin-inline-start:18%}
+  .dset-pl:nth-child(4){width:min(100%,350px);margin-inline-start:27%}
+}
+.dset-fail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  min-height:220px;padding:20px;border:1px solid var(--rule);background:var(--surface);text-align:center}
+.dset-fail b{font-size:var(--t-data);font-weight:600;letter-spacing:.06em;color:var(--ink-2)}
+.dset-fail span{font-size:var(--t-caption)}
+.dset-retry{min-height:44px;padding:9px 16px;font:inherit;font-size:var(--t-label);font-weight:500;
+  background:none;border:1px solid var(--rule);border-radius:6px;color:var(--ink);cursor:pointer}
+.dset-retry:hover{border-color:var(--ink-2)}
+
+/* a plate that has not arrived yet is not a hole: the surface stays neutral and
+   the plate number waits in it, so a slow image reads as arriving rather than
+   as missing. The photograph paints over it. */
+.dset-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:var(--t-data);font-weight:500;letter-spacing:.06em;color:var(--ink-muted)}
+.dset-img img{position:relative;z-index:1}
+/* on a wide screen the set takes the width the page can give it: a lead plate
+   half the width of a desktop with nothing beside it reads as a page that
+   failed to fill. It bleeds away from the reading edge, and the stepping that
+   makes the set work stays. */
+@media (min-width:1100px){
+  .dset{width:min(1040px,calc(100vw - 140px));
+    margin-inline-end:calc(-1 * (min(1040px,calc(100vw - 140px)) - 100%))}
+  .dset-pl.is-lead{width:min(100%,720px)}
+  /* the lead holds the reading edge; the smaller views step out into the page
+     instead of leaving it empty beside them */
+  .dset-pl:nth-child(2){width:min(100%,520px);margin-inline-start:0;margin-inline-end:10%}
+  .dset-pl:nth-child(3){width:min(100%,450px);margin-inline-start:0;margin-inline-end:20%}
+  .dset-pl:nth-child(4){width:min(100%,390px);margin-inline-start:0;margin-inline-end:30%}
+}
+
+/* the credit line stays on the page; the full record is one tap away rather
+   than a catalogue dump under every photograph. Nothing is hidden: the record
+   is one tap from the reader who wants it. */
+.rec-det{margin:10px 0 0}
+.rec-det summary{font-size:var(--t-label);font-weight:500;letter-spacing:.04em;color:var(--ink-2);
+  cursor:pointer;padding:6px 0;min-height:32px;list-style:none}
+.rec-det summary::-webkit-details-marker{display:none}
+.rec-det summary:after{content:" +";color:var(--ink-muted)}
+.rec-det[open] summary:after{content:" –"}
+.rec-det[open] summary{color:var(--ink)}
+
+/* the set's own three levels: the heading says what the set is, the title says
+   what it is made of, and the plate records carry what is established for each
+   plate as against what is established for the collection */
+.dset-title{font-family:var(--font-display);font-weight:700;font-size:var(--t-sub);
+  line-height:var(--lh-head);margin:6px 0 10px}
+.dset-rec{margin:11px 0 0;display:grid;gap:3px;font-size:var(--t-data);font-weight:500;color:var(--ink-2)}
+.dset-rec>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}
+.dset-rec dt{color:var(--ink-muted);font-weight:500}
+.dset-rec dd{margin:0}
+.dset-rights{margin:28px 0 0;padding:16px 0 0;border-top:1px solid var(--rule);
+  color:var(--ink-2);max-width:var(--measure)}
+.dset-coll{margin:22px 0 0}
+.dset-coll h3{font-size:var(--t-label);letter-spacing:.08em;color:var(--ink-2);margin:0 0 8px;font-weight:500}
+
+/* one source line under each plate; the four facts are stated once, above */
+.dset-src{display:block;margin:7px 0 0;font-size:var(--t-data);font-weight:500;color:var(--ink-2)}
+.dset-src a{color:inherit}
+.dset-coll{margin:18px 0 0}
+.dset-coll summary{font-size:var(--t-label)}
+
+/* the wide composition: the lead plate holds the reading edge for the whole
+   height of the set, and the three smaller views stack beside it on the far
+   side, so the page is filled by the set rather than by empty paper. The
+   ranking and the reading order are the same as on the phone; only the
+   direction the smaller views step in changes. */
+@media (min-width:1100px){
+  /* one grid for the whole open set: the lead and its closing statement on the
+     reading side, the three smaller views stacked on the far side, so the space
+     under the lead is the statement that belongs there and not paper */
+  .dset-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);
+    column-gap:40px;align-items:start}
+  .dset-seq{display:contents}
+  .dset-pl{width:auto;margin:0 0 26px;padding-inline-start:26px}
+  .dset-pl.is-lead{grid-column:1;grid-row:1;width:auto;margin:0}
+  .dset-pl:nth-child(2){grid-column:2;grid-row:1;width:auto;margin:0 0 26px}
+  .dset-pl:nth-child(3){grid-column:2;grid-row:2;width:auto;margin:0 0 26px}
+  .dset-pl:nth-child(4){grid-column:2;grid-row:3;width:auto;margin:0}
+  .dset-rights{grid-column:1;grid-row:2;margin:0;padding-top:18px}
+  .dset-coll{grid-column:1;grid-row:3;margin:18px 0 0}
 }

@@ -292,7 +292,9 @@
             '</picture></span>'
           : '') +
         '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
-        '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
+        '<span class="cr">' + creditLine(hero) + '</span>' +
+        '<details class="rec-det"><summary>' + T('set.record') + '</summary>' + record(hero) + '</details>' +
+        '</figcaption></figure>' : '';
       /* the archive's own geometry, cloned from the national map, cropped to
          the places this governorate has coordinates for */
       var geo = geoBlock(String(g.id).replace(/^gov:/, ''), kids);
@@ -840,6 +842,72 @@
       '<figcaption><span class="cap">' + (capOf(img) || '') + '</span>' +
       '<span class="cr">' + creditLine(img) + '</span></figcaption></figure>';
   }
+  /* ---- a documentary set ------------------------------------------------
+     Four photographs of one room are not a gallery: one plate leads, the rest
+     are ranked under it in the order the room is read, and a single rule down
+     the side carries the plate numbers. Nothing here loads on the page: each
+     photograph keeps its sources in data attributes until the reader opens
+     the set, and the ones below the first wait for the reader to reach them. */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function photoSet(entityId){
+    var sets = (D.photo_sets || []).filter(function(s){ return s.entity === entityId; });
+    if (!sets.length) return '';
+    return sets.map(function(s){
+      var ps = s.plates || [], bodyId = 'dset-body-' + String(s.id).replace(/[^a-z0-9]+/gi, '-');
+      var cr = s.collection_record || {};
+      var items = ps.map(function(p, i){
+        var r = p.renditions || [];
+        var big = r.length ? r[r.length - 1] : {file: '', w: p.ow, h: p.oh};
+        var srcset = r.map(function(x){ return 'assets/' + x.file + ' ' + x.w + 'w'; }).join(', ');
+        var sizes = i === 0 ? '(min-width:720px) 600px, calc(100vw - 54px)' : '(min-width:720px) 470px, calc(78vw - 40px)';
+        /* the four facts are the same four on every plate, so they are stated
+           once for the set, in the closing block, and not repeated under each
+           photograph where the fourth repetition is not read. They stay in the
+           data, per item. The plate keeps its caption, its catalogued title and
+           the way to its own original. */
+        return '<li class="dset-pl' + (i === 0 ? ' is-lead' : '') + '">' +
+          '<figure>' +
+          '<span class="dset-img"><span class="dset-wait" aria-hidden="true">' + esc(p.plate) + '</span>' +
+            '<img alt="' + esc(p.caption || '') + '"' +
+            ' data-src="assets/' + esc(big.file) + '"' +
+            (srcset ? ' data-srcset="' + esc(srcset) + '"' : '') +
+            ' data-plate="' + esc(p.plate) + '"' +
+            ' sizes="' + sizes + '" width="' + p.ow + '" height="' + p.oh + '" decoding="async"></span>' +
+          '<figcaption>' +
+            '<span class="dset-no">' + T('set.plate') + ' <bdi>' + esc(p.plate) + '</bdi></span>' +
+            '<span class="cap">' + esc(p.caption || '') + '</span>' +
+            '<span class="dset-fr"><bdi>' + T('set.catalogued') + '</bdi> <span dir="ltr">' + esc(p.title_fr) + '</span></span>' +
+            '<span class="dset-src"><a href="' + esc(p.source_url) + '" rel="noopener">' + T('set.source_link') + '</a></span>' +
+          '</figcaption></figure></li>';
+      }).join('');
+      var coll = '<details class="rec-det dset-coll"><summary>' + T('set.collection_record') + '</summary>' +
+        '<dl class="rec">' +
+          row(T('ui.row.maker'), esc(cr.maker || '')) +
+          row(T('ui.row.repo'), cr.url ? '<a href="' + esc(cr.url) + '" rel="noopener">' + esc(cr.repo || '') + '</a>' : esc(cr.repo || '')) +
+          row(T('set.date'), '<bdi>' + esc(cr.date || '') + '</bdi>') +
+          row(T('ui.row.rights'), esc(cr.rights || '')) +
+          row(T('set.enquiry'), esc(cr.enquiry || '')) +
+        '</dl></details>';
+      return '<section class="dset" id="' + esc(String(s.id).replace(/[^a-z0-9]+/gi, '-')) + '">' +
+        '<h2 class="dset-h">' + esc(s.heading || '') + '</h2>' +
+        '<p class="dset-title">' + esc(s.title || '') + '</p>' +
+        '<p class="dset-lede">' + esc(s.description || '') + '</p>' +
+        '<button class="dset-open" type="button" aria-expanded="false" aria-controls="' + bodyId + '">' +
+          '<span class="dset-open-t">' + T('set.open') + '</span>' +
+          '<span class="dset-open-s">' + T('tpl.count_plates').replace('{n}', ps.length) + '</span>' +
+        '</button>' +
+        '<div class="dset-body" id="' + bodyId + '" hidden>' +
+          '<ol class="dset-seq" role="list">' + items + '</ol>' +
+          '<p class="cr dset-rights">' + esc(s.rights_statement || '') +
+            (s.limits_statement ? ' ' + esc(s.limits_statement) : '') + '</p>' +
+          coll +
+        '</div></section>';
+    }).join('');
+  }
+
   function renderLandmark(lid){
     var l = E[lid];
     if (!l) return;
@@ -857,6 +925,7 @@
     el.innerHTML = '<p class="kicker">' + T('ui.kicker.landmark') + '</p><h1 class="title">' + N(l.id) + provTag(l) + '</h1>' +
       hero3d(l.id) +
       claimRow(lede) +
+      photoSet(l.id) +
       containmentBlock(l) +
       (function(){ var im = imagesOf(l.id), views = viewsBlock(l.id);
         if (views) return views + im.slice(1).map(function(i){ return plate(i, false); }).join('');
@@ -1523,7 +1592,78 @@
     try { routeOverride = sessionStorage.getItem('atlas:route'); } catch (e) { routeOverride = null; }
     if (!routeOverride) pendingAnchor = null;
   })();
+  /* one delegated listener for the whole set, so it survives every repaint,
+     and no listener of any kind that would stand between the reader and the
+     browser's own zoom */
+  function dsetWire(){
+    var obs = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+      for (var i = 0; i < entries.length; i++){
+        if (entries[i].isIntersecting){ dsetLoad(entries[i].target); obs.unobserve(entries[i].target); }
+      }
+    }, {rootMargin: '0px'}) : null;
+
+    function dsetLoad(img){
+      if (!img || !img.dataset || img.dataset.loaded) return;
+      img.dataset.loaded = '1';
+      img.addEventListener('error', function(){ dsetFail(img); }, {once: true});
+      if (img.dataset.srcset) img.setAttribute('srcset', img.dataset.srcset);
+      if (img.dataset.src) img.setAttribute('src', img.dataset.src);
+    }
+    function dsetFail(img){
+      var wrap = img.parentNode;
+      if (!wrap || wrap.querySelector('.dset-fail')) return;
+      var card = document.createElement('div');
+      card.className = 'dset-fail';
+      card.setAttribute('data-src', img.dataset.src || '');
+      card.setAttribute('data-srcset', img.dataset.srcset || '');
+      card.setAttribute('data-plate', img.dataset.plate || '');
+      card.innerHTML = '<b><bdi>' + esc(img.dataset.plate || '') + '</bdi></b>' +
+        '<span>' + T('set.fail') + '</span>' +
+        '<button class="dset-retry" type="button">' + T('set.retry') + '</button>';
+      img.hidden = true;
+      wrap.insertBefore(card, img);
+    }
+    function dsetOpen(btn){
+      var body = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!body) return;
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      if (open){
+        btn.setAttribute('aria-expanded', 'false');
+        btn.querySelector('.dset-open-t').textContent = T('set.open');
+        body.hidden = true;
+        return;
+      }
+      btn.setAttribute('aria-expanded', 'true');
+      btn.querySelector('.dset-open-t').textContent = T('set.close');
+      body.hidden = false;
+      var imgs = body.querySelectorAll('.dset-img img');
+      /* the leading plate at once; the rest when the reader reaches them */
+      if (imgs.length) dsetLoad(imgs[0]);
+      for (var i = 1; i < imgs.length; i++){
+        if (obs) obs.observe(imgs[i]); else dsetLoad(imgs[i]);
+      }
+    }
+    function dsetRetry(btn){
+      var card = btn.parentNode, wrap = card.parentNode;
+      var img = wrap.querySelector('img');
+      if (!img) return;
+      img.hidden = false;
+      delete img.dataset.loaded;
+      card.parentNode.removeChild(card);
+      dsetLoad(img);
+    }
+    document.addEventListener('click', function(ev){
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var open = t.closest('.dset-open');
+      if (open){ ev.preventDefault(); dsetOpen(open); return; }
+      var retry = t.closest('.dset-retry');
+      if (retry){ ev.preventDefault(); dsetRetry(retry); }
+    });
+  }
+
   hydrateShell();
+  dsetWire();
   route();
 })();
 
@@ -1976,12 +2116,18 @@ document.addEventListener('click', function(ev){
     return layers.length;
   }
   function frame(){
-    if (document.hidden) return;
     /* the hero node is replaced on every route paint: never keep transforming
        a node that is no longer in the document */
     var live = document.querySelector('.level.is-on figure.hero:not([data-hero3d]) img');
     if (!live) return;
-    if (!layers.length || layers[0].el !== live){ if (measure()) { for (var k = 0; k < layers.length; k++) layers[k].el.classList.add('plx'); } return; }
+    if (!layers.length || layers[0].el !== live){
+      if (measure()){ for (var k = 0; k < layers.length; k++) layers[k].el.classList.add('plx'); }
+      /* and then paint in this same frame. Returning here left a jump showing
+         the value it held before the jump until the reader scrolled again,
+         which is the freeze: the frame that measures and the frame that paints
+         have to be the same frame. */
+      if (!layers.length) return;
+    }
     var y = window.scrollY || window.pageYOffset || 0;
     for (var i = 0; i < layers.length; i++){
       var l = layers[i];
@@ -2008,10 +2154,15 @@ document.addEventListener('click', function(ev){
     for (var i = 0; i < layers.length; i++) layers[i].el.classList.add('plx');
     frame();
   }
-  window.addEventListener('scroll', function(){ if (!reduced()) tick(); }, {passive: true});
+  /* paint on the scroll event itself and let the frame tick smooth the rest:
+     a scheduled frame can be dropped or delayed, and a dropped frame after a
+     jump is a hero that sits still while the page has moved */
+  window.addEventListener('scroll', function(){ if (!reduced()){ frame(); tick(); } }, {passive: true});
   window.addEventListener('resize', function(){ if (!reduced()) build(); });
   window.addEventListener('orientationchange', function(){ if (!reduced()) build(); });
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !reduced()){ build(); tick(); } });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && !reduced()){ queued = false; build(); tick(); }
+  });
   document.addEventListener('hashchange', function(){ setTimeout(function(){ if (!reduced()) build(); }, 80); });
   /* a route change replaces the hero node; the measured window belonged to the
      node that no longer exists, so measure again whenever the page is repainted */
