@@ -195,16 +195,44 @@
     var ev = (c.evidence || [])[0] || {};
     var sid = ev.source || (c.sources || [])[0];
     var quote = ev.quotation || '';
-    return '<li class="cl"><p class="cl-t">' + (c.text_ar || '') + '</p>' +
+    /* the sentence, the title and the locator each carry their own direction:
+       an Arabic title inside an English line cannot reorder the Latin beside
+       it, and the label never sits inside a run of the other language */
+    return '<li class="cl"><p class="cl-t" dir="auto">' + claimText(c) + '</p>' +
       '<p class="cl-s">' + (sid ? srcLink(sid) : '') +
-      (ev.locator ? ' <span class="cl-l">' + T('ui.claim_locator') + ': ' + ev.locator + '</span>' : '') + '</p>' +
+      (ev.locator ? ' <span class="cl-l"><span class="cl-lb">' + T('ui.claim_locator') + ':</span> <bdi>' +
+        ev.locator + '</bdi></span>' : '') + '</p>' +
       (quote ? '<details class="cl-q"><summary>' + T('ui.claim_quote') + '</summary><p dir="auto">' + quote + '</p></details>' : '') +
-      (c.reason_ar ? '<p class="cl-why"><span class="cl-wl">' + T('ui.claim_why') + '</span> ' + c.reason_ar + '</p>' : '') +
+      (c.reason_ar ? '<p class="cl-why"><span class="cl-wl">' + T('ui.claim_why') + '</span> <bdi>' + c.reason_ar + '</bdi></p>' : '') +
       '</li>';
+  }
+  /* What this page holds, counted from what it renders: a number and what it
+     counts, each line a plain link to its own section. No line appears for a
+     section that is not on the page, and no number is estimated. */
+  function inventory(cl, geo, groups, limitsHtml){
+    var withLoc = cl.filter(function(c){ return ((c.evidence || [])[0] || {}).locator; }).length;
+    var marks = (geo.match(/class="gp"/g) || []).length;
+    var marked = (geo.match(/class="geo-c"/g) || []).length;
+    var plates = groups.reduce(function(n, gr){ return n + gr.imgs.length; }, 0);
+    var limits = (limitsHtml.match(/<li[ >]/g) || []).length;
+    var rows = [];
+    if (cl.length) rows.push(['#gov-claims', cl.length,
+      withLoc === cl.length ? T('ui.inv_claims_all') : T('ui.inv_claims_some', { n: withLoc })]);
+    if (marks) rows.push(['#gov-geo', marks,
+      marked === marks ? T('ui.inv_geo_all') : T('ui.inv_geo_some', { n: marked })]);
+    if (plates) rows.push(['#gov-plates', plates, T('ui.inv_plates')]);
+    if (limits) rows.push(['#gov-limits', limits, T('ui.inv_limits')]);
+    if (!rows.length) return '';
+    return '<nav class="inv" aria-label="' + T('ui.inv_label') + '"><ul class="inv-list">' +
+      rows.map(function(r){
+        return '<li><a href="' + r[0] + '"><span class="inv-n">' + r[1] + '</span> ' +
+          '<span class="inv-k">' + r[2] + '</span></a></li>';
+      }).join('') + '</ul></nav>';
   }
   function renderGov(gid){
     var g = E['gov:' + gid];
     if (!g) return;
+    recordIds = null;   /* no records section on a governorate page */
     var el = document.getElementById('level-gov');
     var imgs = imagesOf(g.id);
     var kids = kidsOf(g.id);
@@ -245,14 +273,16 @@
     var cl = branchClaims(branchIds);
     var claimsNote = '<p class="claims-note">' + T('ui.claims_note_tpl').replace('{n}', cl.length) + '</p>';
     var claimsSec = cl.length
-      ? '<section class="claims"><h2 class="sec-h">' + T('ui.claims_title') + '</h2><ul class="cl-list">' +
+      ? '<section class="claims" id="gov-claims"><h2 class="sec-h">' + T('ui.claims_title') + '</h2><ul class="cl-list">' +
         cl.map(claimBlock).join('') + '</ul></section>'
       : '';
-    el.innerHTML = head + heroHtml + rec + claimsNote + claimsSec + geo +
-      (seq ? '<h2 class="sec-h">' + T('ui.plates_title') + '</h2>' + seq : '') +
+    var limitsHtml = limitsBlock(g.id, true);
+    var platesSec = seq ? '<h2 class="sec-h" id="gov-plates">' + T('ui.plates_title') + '</h2>' + seq : '';
+    el.innerHTML = head + heroHtml + rec + claimsNote + inventory(cl, geo, groups, limitsHtml) +
+      claimsSec + geo + platesSec +
       nextList(rows, kids.length ? T('ui.into_gov') : '') +
       (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>') +
-      limitsBlock(g.id, true) +
+      limitsHtml +
       '<p class="alt"><a href="#/index/' + g.site_id + '">' + T('ui.gov_index') + ' ←</a></p>';
     Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
   }
@@ -325,13 +355,13 @@
       rel = '<line class="rel-l" x1="' + ug.x + '" y1="' + ug.y + '" x2="' + (ug.x - 26) + '" y2="' + (ug.y - 16) + '"/>' +
         '<circle class="rel-o" cx="' + (ug.x - 26) + '" cy="' + (ug.y - 16) + '" r="5"/>';
     }
-    return '<section class="geo"><h2 class="sec-h">' + T('ui.geo_title') + '</h2>' +
+    return '<section class="geo" id="gov-geo"><h2 class="sec-h">' + T('ui.geo_title') + '</h2>' +
       '<div class="geo-grid"><svg class="loc" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="' + T('ui.geo_title') + '">' +
       '<path class="loc-shape" d="' + shape.getAttribute('d') + '"/>' + rel + dots + '</svg>' +
       '<div class="geo-txt"><p class="geo-lead">' + T('ui.geo_lead') + '</p>' +
       '<ul class="geo-list">' + pts.map(function(p, i){ return '<li><span class="geo-n">' + (i + 1) + '</span><a href="' + (p.href || '#') + '">' + p.label + '</a>' +
         (p.coord ? '<span class="geo-c"><span dir="ltr">' + p.coord.text + '</span>' +
-            (p.coord.acc !== null ? ' <span class="geo-acc">' + T('ui.acc') + ' ' + p.coord.acc + ' م</span>' : '') +
+            (p.coord.acc !== null ? ' <span class="geo-acc">' + T('ui.acc') + ' ' + T('unit.m', {n: p.coord.acc}) + '</span>' : '') +
             (p.coord.src ? ' ' + srcLink(p.coord.src) : '') + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
       (rel ? '<p class="rel-note"><span class="rel-sw"></span>' + T('ui.rel_lead') + '</p><p class="rel-sub">' + T('ui.no_coords') + '</p>' : '') +
       '</div></div></section>';
@@ -356,6 +386,7 @@
     var c = E['city:' + slug] || Object.keys(E).map(function(k){ return E[k]; })
       .filter(function(e){ return e.level === 'city' && govOf(e.id) && govOf(e.id).site_id === slug; })[0];
     if (!c) return;
+    recordIds = null;   /* no records section on a city page */
     var el = document.getElementById('level-city');
     var imgs = imagesOf(c.id);
     var areas = kidsOf(c.id);
@@ -378,7 +409,24 @@
 
   function srcKey(id){ return String(id).replace(/[^a-zA-Z0-9]+/g, '-'); }
   function srcLabel(id){ var x = S[id]; return x ? (x.publisher || x.title || id) : id; }
-  function srcLink(id){ return '<a class="srclink" href="#src-' + srcKey(id) + '">' + srcLabel(id) + '</a>'; }
+  /* The source records a page is about to render. A citation is written as a
+     link only where its target exists in the document; elsewhere it is the
+     same words without an anchor that goes nowhere. */
+  var recordIds = null;
+  function recordIdsFor(structs){
+    var used = {};
+    structs.forEach(function(s){
+      claimsOf(s.id).forEach(function(c){ (c.sources || []).forEach(function(x){ used[x] = 1; }); });
+      imagesOf(s.id).forEach(function(i){ if (i.source) used[i.source] = 1; });
+    });
+    return used;
+  }
+  function srcLink(id){
+    var label = '<bdi>' + srcLabel(id) + '</bdi>';
+    return (recordIds && recordIds[id])
+      ? '<a class="srclink" href="#src-' + srcKey(id) + '">' + label + '</a>'
+      : '<span class="srcname">' + label + '</span>';
+  }
   function srcList(ids){
     if (!ids || !ids.length) return '';
     return '<p class="srcs">' + T('ui.sources') + ' ' + ids.map(srcLink).join(' · ') + '</p>';
@@ -395,7 +443,16 @@
   }
   /* A claim's text is an archive record, addressed by its id: Arabic is the
      source and a language supplies its own text for the ids it has translated. */
-  function claimText(c){ return (I18N && I18N.NC) ? (I18N.NC(c.id) || c.text_ar) : c.text_ar; }
+  function claimText(c){
+    /* Arabic is the record's own text. In English the record's text_en comes
+       first, then a reviewed translation from the store, and only then the
+       Arabic, so a missing translation is visible as Arabic rather than
+       silently passed off as English. */
+    if (I18N && I18N.current() === 'en'){
+      return c.text_en || ((I18N.NC && I18N.NC(c.id)) || '') || c.text_ar || '';
+    }
+    return c.text_ar || '';
+  }
   function row(k, v){ return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
   function unk(t){ return '<span class="unk">' + t + '</span>'; }
 
@@ -416,7 +473,9 @@
       ? '<span dir="ltr">' + i.date + '</span>' + (i.precision && i.precision !== 'day'
           ? ' <span class="tag">' + (i.precision === 'year' ? T('ui.tag.year') : i.precision) + '</span>' : '')
       : unk(T('ui.undated'))) +
-      (i.source ? ' <a class="basis" href="#src-' + srcKey(i.source) + '">' + basisLabel(i.basis) + '</a>' : '')));
+      (i.source ? ((recordIds && recordIds[i.source])
+        ? ' <a class="basis" href="#src-' + srcKey(i.source) + '">' + basisLabel(i.basis) + '</a>'
+        : ' <span class="basis">' + basisLabel(i.basis) + '</span>') : '')));
     if (i.ref) rows.push(row(T('ui.row.ref'), '<span dir="ltr">' + i.ref + '</span>'));
     if (i.ow) rows.push(row(T('ui.row.dims'), '<span dir="ltr">' + i.ow + ' × ' + i.oh + ' px</span>'));
     if (NI(i.id, 'crop') || i.crop_ar) rows.push(row(T('ui.row.processing'), NI(i.id, 'crop') || i.crop_ar));
@@ -460,13 +519,11 @@
   }
 
   function apparatus(structs, lid){
-    var used = {}, noCap = 0, noHolder = 0, total = 0, unheld = {};
+    var used = recordIdsFor(structs), noCap = 0, noHolder = 0, total = 0, unheld = {};
     structs.forEach(function(s){
-      claimsOf(s.id).forEach(function(c){ (c.sources || []).forEach(function(x){ used[x] = 1; }); });
       imagesOf(s.id).forEach(function(i){
         total++; if (!i.caption) noCap++;
         if (!i.holder) noHolder++;
-        if (i.source) used[i.source] = 1;
       });
     });
     Object.keys(used).forEach(function(id){ if (!(S[id] && S[id].held)) unheld[id] = 1; });
@@ -511,7 +568,8 @@
           '<p class="limit-detail">' + names.join(T('ui.list_sep')) + '</p></li>';
       }
     }
-    return '<section class="limits"><h2 class="ah">' + T('ui.limits') + '</h2><ul class="limitlist">' + statusItem +
+    return '<section class="limits"' + (wholeBranch ? ' id="gov-limits"' : '') +
+      '><h2 class="ah">' + T('ui.limits') + '</h2><ul class="limitlist">' + statusItem +
       ls.map(function(x){
         var shown = NV(x.id);
         var record = NL(x.id) || x.statement_ar || '';
@@ -619,12 +677,14 @@
     return s.url ? '<a class="src-u" href="' + s.url + '" rel="noopener">' + body + '</a>' : body;
   }
   function claimRow(c){
-    if (!c || !c.text_ar) return '';
+    if (!c) return '';
+    var txt = claimText(c);
+    if (!txt) return '';
     var ids = (c.sources || []).filter(function(v, i, a){ return a.indexOf(v) === i; });
-    if (!ids.length) return '<div class="rd"><p class="rd-p">' + c.text_ar + '</p></div>';
+    if (!ids.length) return '<div class="rd"><p class="rd-p" dir="auto">' + txt + '</p></div>';
     claimNo += 1;
     var n = claimNo, dom = 'c' + n;
-    return '<div class="rd"><p class="rd-p">' + c.text_ar +
+    return '<div class="rd"><p class="rd-p" dir="auto">' + txt +
       '<button class="mk" type="button" aria-expanded="false" aria-controls="' + dom + '" ' +
       'aria-label="' + T('ui.source_mark') + ' ' + n + '">' + n + '</button></p>' +
       '<aside class="src" id="' + dom + '">' + ids.map(srcEntry).join('') + '</aside></div>';
@@ -656,11 +716,12 @@
     var lede = claimsOf(l.id).filter(function(c){ return /lede/.test(c.id); })[0];
     var parts = sectionsOf(l);
     var all = parts.own.slice();
+    parts.related.forEach(function(r){ all.push(r.entity); });
+    /* every entity this page will render, known before the first citation is
+       written, so the records list and the links that point at it agree */
+    recordIds = recordIdsFor(all);
     var secs = parts.own.map(function(s){ return section(s, null); });
-    parts.related.forEach(function(r){
-      all.push(r.entity);
-      secs.push(section(r.entity, r.relation));
-    });
+    parts.related.forEach(function(r){ secs.push(section(r.entity, r.relation)); });
     el.innerHTML = '<p class="kicker">' + T('ui.kicker.landmark') + '</p><h1 class="title">' + N(l.id) + provTag(l) + '</h1>' +
       claimRow(lede) +
       containmentBlock(l) +
@@ -711,6 +772,7 @@
   }
   function renderIndex(gid){
     var el = document.getElementById('level-index');
+    recordIds = null;   /* no records section on the places index */
     var all = Object.keys(E).map(function(k){ return E[k]; })
       .filter(function(e){ return e.level === 'city' || e.level === 'landmark'; });
     var places = all.filter(function(e){
@@ -744,7 +806,7 @@
     if (!(I18N && I18N.set(code))) return false;
     try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
     hydrateShell();
-    route();
+    repaint();
     var sel = document.querySelector('.langsel');
     if (sel) sel.value = code;
     return true;
@@ -1120,8 +1182,19 @@
   /* asked for at paint time, not captured once at load */
   function HOME(){ return [{name: T('ui.syria'), href: '#/'}]; }
 
+  /* The address carries two different things: a route (it starts with a
+     slash) and an in-page anchor (a section of this page, or a source
+     record). An anchor is not a route: the browser has already jumped to it,
+     and repainting the level here would throw the reader back to the country
+     map. routeOverride paints a route while the address holds an anchor, for
+     a reader who opens or reloads such a link directly. */
+  var routeOverride = null;
+  var pendingAnchor = null;
+  function anchorHash(h){ return !!h && h.charAt(0) !== '/'; }
+
   function paint(){
-    var h = location.hash.replace(/^#/, '') || '/';
+    var h = (routeOverride || location.hash || '#/').replace(/^#/, '') || '/';
+    if (!anchorHash(h)) { try { sessionStorage.setItem('atlas:route', h); } catch (e) {} }
     document.body.dataset.level = /^\/index/.test(h) ? 'index' : /^\/gov/.test(h) ? 'gov'
       : /^\/city/.test(h) ? 'city' : /^\/landmark/.test(h) ? 'landmark' : 'syria';
     var m;
@@ -1166,6 +1239,7 @@
       crumbs.innerHTML = crumb(items);
       document.getElementById('level-landmark').classList.add('is-on');
     } else {
+      recordIds = null;
       setSel(null); crumbs.innerHTML = crumb(HOME());
       document.getElementById('level-syria').classList.add('is-on');
     }
@@ -1200,7 +1274,8 @@
   }
   var routeToken = 0;
   function route(){
-    var h = location.hash.replace(/^#/, '') || '/';
+    var h = (routeOverride || location.hash || '#/').replace(/^#/, '') || '/';
+    if (anchorHash(h)) return;
     var next = levelOf(h);
     var back = lastLevel !== null && ORDER[next] < ORDER[lastLevel];
     var tok = ++routeToken;
@@ -1209,6 +1284,11 @@
       paint();
       afterPaint(h, next);
       lastLevel = next;
+      if (pendingAnchor){
+        var t = document.getElementById(pendingAnchor);
+        pendingAnchor = null;
+        if (t) t.scrollIntoView();
+      }
     };
     if (back && !REDUCED){
       var cur = document.querySelector('.level.is-on');
@@ -1226,7 +1306,27 @@
     }
     run();
   }
-  window.addEventListener('hashchange', route);
+  /* repaint the level the reader is on, even when the address holds an anchor */
+  function repaint(){
+    if (anchorHash((location.hash || '').replace(/^#/, ''))){
+      try { routeOverride = sessionStorage.getItem('atlas:route'); } catch (e) { routeOverride = null; }
+    }
+    route();
+  }
+  window.addEventListener('hashchange', function(){
+    routeOverride = null;
+    pendingAnchor = null;
+    route();
+  });
+  /* opened on an anchor: paint the level the reader came from, then land on
+     the anchor. With nothing remembered, the country map is the right page. */
+  (function(){
+    var boot = (location.hash || '').replace(/^#/, '');
+    if (!anchorHash(boot)) return;
+    pendingAnchor = boot;
+    try { routeOverride = sessionStorage.getItem('atlas:route'); } catch (e) { routeOverride = null; }
+    if (!routeOverride) pendingAnchor = null;
+  })();
   hydrateShell();
   route();
 })();

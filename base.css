@@ -393,6 +393,19 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
 }
 .claims-note{font-size:13.5px;line-height:1.8;color:var(--ink-2);max-width:66ch;margin:16px 0 0;
   padding:12px 14px;border:1px solid var(--rule);border-radius:2px}
+/* The inventory: what the page holds, counted. It counts only; the statement
+   above it is what speaks. One phone screen, hairlines, no second hero. */
+.inv{margin:18px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.inv-list{list-style:none;margin:0;padding:0}
+.inv-list li+li{border-top:1px solid var(--rule)}
+.inv-list a{display:flex;gap:12px;align-items:baseline;padding:9px 2px;color:var(--ink);text-decoration:none}
+.inv-list a:hover,.inv-list a:focus-visible{background:var(--surface)}
+.inv-list a:hover .inv-k,.inv-list a:focus-visible .inv-k{color:var(--ink)}
+.inv-n{flex:0 0 auto;min-width:1.5em;font-family:var(--font-display);font-size:20px;line-height:1.25;
+  color:var(--accent);font-variant-numeric:lining-nums;text-align:center}
+.inv-k{font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+/* a jump lands below the sticky breadcrumb, not under it */
+#gov-claims,#gov-geo,#gov-plates,#gov-limits{scroll-margin-top:72px}
 .geo-acc{color:var(--ink-muted);font-size:11px;white-space:nowrap}
 .mk-lead{stroke:var(--accent);stroke-width:.8;opacity:.7}
 .mk-true{fill:var(--accent);opacity:.9}
