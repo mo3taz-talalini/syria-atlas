@@ -282,7 +282,7 @@
       var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
       var heroHtml = hero ? '<figure class="hero">' +
         (hasAsset(hero.tile || hero.local)
-          ? '<img src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '">'
+          ? '<span class="hero-frame"><img class="plx" data-plx="hero" src="assets/' + (hero.tile || hero.local) + '" alt="' + (NI(hero.id,'name') || '') + '" width="' + (hero.w || 1600) + '" height="' + (hero.h || 960) + '"></span>'
           : '') +
         '<figcaption><span class="cap">' + (capOf(hero) || NI(hero.id,'name') || '') + '</span>' +
         '<span class="cr">' + creditLine(hero) + '</span></figcaption></figure>' : '';
@@ -1878,4 +1878,96 @@ document.addEventListener('click', function(ev){
     show(range, txt);
   });
   window.addEventListener('scroll', function(){ if (bar) hide(); }, {passive: true});
+})();
+
+
+/* Depth without a camera: a few still layers travel at fractions of the scroll.
+   Transform only, never a filter: a blurred layer over a moving one re-renders
+   everything beneath it every frame, and that is what turns a phone into a
+   slideshow. The type never moves; only the ground does. */
+(function(){
+  var wash = null, layers = [], running = false, queued = false;
+  function reduced(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  /* the page's own ground, in its own layer: the body keeps its wash, this one
+     is the same gradient and travels, so at rest the two are one picture */
+  function makeWash(){
+    if (wash) return wash;
+    wash = document.createElement('div');
+    wash.className = 'wash-plx';
+    wash.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(wash, document.body.firstChild);
+    return wash;
+  }
+  function measure(){
+    layers = [];
+    var vh = window.innerHeight;
+    function add(el, ratio, scale, clamp){
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      layers.push({el: el, ratio: ratio, scale: scale, clamp: clamp,
+                   top: r.top + (window.scrollY || 0), h: r.height, last: null});
+    }
+    add(document.querySelector('.map-shell svg.map'), 0.15, 1.15, 8);
+    add(document.querySelector('figure.hero img'), 0.30, 1.20, 22);
+    var w = makeWash();
+    /* fixed to the viewport: it is in view wherever the reader is, so it has no
+       document position to fall out of */
+    layers.push({el: w, ratio: 0.15, scale: 1, clamp: 70, top: 0, h: vh, fixed: true, last: null});
+    return layers.length;
+  }
+  function onScreen(l, y, vh){
+    return l.top + l.h > y - 120 && l.top < y + vh + 120;
+  }
+  function frame(){
+    queued = false;
+    if (document.hidden) return;
+    var y = window.scrollY || window.pageYOffset || 0, vh = window.innerHeight;
+    var live = false;
+    for (var i = 0; i < layers.length; i++){
+      var l = layers[i];
+      if (!l.fixed && !onScreen(l, y, vh)) continue;
+      live = true;
+      var t = (l.top - y + l.h / 2 - vh / 2) * l.ratio;
+      t = Math.max(-l.clamp, Math.min(l.clamp, t));
+      if (l.last !== null && Math.abs(t - l.last) < 0.5) continue;
+      l.last = t;
+      l.el.style.transform = 'translate3d(0,' + t.toFixed(2) + 'px,0)' +
+        (l.scale !== 1 ? ' scale(' + l.scale + ')' : '');
+    }
+    running = live;
+  }
+  function tick(){
+    if (!queued){ queued = true; requestAnimationFrame(frame); }
+  }
+  function rest(){
+    for (var i = 0; i < layers.length; i++){
+      layers[i].el.style.transform = '';
+      layers[i].last = null;
+    }
+  }
+  function build(){
+    var n = measure();
+    if (!n) return;
+    if (reduced()){ rest(); return; }
+    for (var i = 0; i < layers.length; i++) layers[i].el.classList.add('plx');
+    frame();
+  }
+  window.addEventListener('scroll', function(){ if (!reduced()) tick(); }, {passive: true});
+  window.addEventListener('resize', function(){ if (!reduced()) build(); });
+  window.addEventListener('orientationchange', function(){ if (!reduced()) build(); });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && !reduced()){ build(); tick(); }
+  });
+  document.addEventListener('hashchange', function(){ setTimeout(function(){ if (!reduced()) build(); }, 80); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  new MutationObserver(function(){
+    var h = document.querySelector('figure.hero img');
+    if (h && layers.length && layers[1] && layers[1].el !== h){ if (!reduced()) build(); }
+  }).observe(document.documentElement, {childList: true, subtree: true});
+  window.__plx = function(){ return {n: layers.length, running: running, layers: layers.map(function(l){
+    return {sel: l.el.getAttribute('data-plx') || l.el.className || l.el.tagName, t: l.last, clamp: l.clamp};
+  })}; };
 })();
