@@ -418,9 +418,8 @@ html[data-theme="night"]{--land-dim:rgba(232,224,204,.18);--land-stroke-dim:rgba
    one row of about 40 px. The names run wider than a phone, so the row
    scrolls sideways rather than growing into a second block. */
 .toc{margin:10px 0 0;border-bottom:1px solid var(--rule)}
-.toc ul{list-style:none;margin:0;padding:0;display:flex;gap:16px;overflow-x:auto;
-  white-space:nowrap;scrollbar-width:none}
-.toc ul::-webkit-scrollbar{display:none}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.toc li{white-space:nowrap}
 .toc a{display:inline-block;padding:7px 0 9px;font-size:12.5px;color:var(--ink-2);text-decoration:none}
 .toc a:hover,.toc a:focus-visible{color:var(--ink)}
 /* the places come before the pictures now: the page's exits are its opening */

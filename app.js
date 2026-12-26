@@ -238,10 +238,15 @@
     var imgs = imagesOf(g.id);
     var kids = kidsOf(g.id);
     var hero = imgs[0] || null;
+    /* a place the archive holds no coordinate for is marked in its own row:
+       the map cannot show it, and the row says so rather than leaving the
+       reader to notice that the count and the list disagree */
     var rows = kids.map(function(k){
+      var onMap = (D.places || []).some(function(pl){ return pl.entity === k.id; });
       return '<li><a href="#' + (k.level === 'city' ? '/city/' : '/landmark/') + (k.id ? k.id.replace(/^(city|landmark):/, '') : gid) + '">' +
         '<span class="big">' + N(k.id) + '</span>' +
-        '<span class="small">' + (k.level === 'city' ? T('ui.city') : T('ui.kicker.landmark')) + '</span></a></li>';
+        '<span class="small">' + (k.level === 'city' ? T('ui.city') : T('ui.kicker.landmark')) +
+          (onMap ? '' : ' <span class="tag">' + T('ui.tag.no_map_pos') + '</span>') + '</span></a></li>';
     });
     var prov = (g.name_ar_status === 'provisional');
     /* plates as a sequence, grouped by what they show */
@@ -291,13 +296,15 @@
         ? '<div class="places" id="gov-places">' + nextList(rows, T('ui.into_gov')) + '</div>'
         : (kids.length ? '' : '<p class="endnote">' + T('ui.end_gov') + '</p>');
       var inv = inventory(cl, geo, groups, limitsHtml);
+      /* names short enough that all six sit inside one phone row: a section
+         the reader cannot see in the strip has not been announced at all */
       var tocItems = [];
-      if (kids.length) tocItems.push(['#gov-places', T('ui.into_gov')]);
-      if (geo) tocItems.push(['#gov-geo', T('ui.geo_title')]);
-      if (platesSec) tocItems.push(['#gov-plates', T('ui.plates_title')]);
-      if (claimsSec) tocItems.push(['#gov-claims', T('ui.claims_title')]);
-      if (limitsHtml) tocItems.push(['#gov-limits', T('ui.limits')]);
-      if (cited.length) tocItems.push(['#gov-sources', T('ui.records')]);
+      if (kids.length) tocItems.push(['#gov-places', T('ui.toc_places')]);
+      if (geo) tocItems.push(['#gov-geo', T('ui.toc_map')]);
+      if (platesSec) tocItems.push(['#gov-plates', T('ui.toc_plates')]);
+      if (claimsSec) tocItems.push(['#gov-claims', T('ui.toc_claims')]);
+      if (limitsHtml) tocItems.push(['#gov-limits', T('ui.toc_limits')]);
+      if (cited.length) tocItems.push(['#gov-sources', T('ui.toc_sources')]);
       return { head: head, hero: heroHtml, rec: rec, note: claimsNote, inv: inv,
         toc: tocStrip(tocItems), places: places, geo: geo, plates: platesSec,
         claims: claimsSec, limits: limitsHtml,
