@@ -279,8 +279,12 @@
          status rides on the title itself, visible without a tap, so the word
          محافظة cannot be read as a claim that the name is settled */
       var head = '<div class="gov-head"><div class="gov-titles">' +
-        '<h1 class="title">' + N(g.id) +
-        (prov ? ' <span class="tag">' + T('ui.prov_name') + '</span>' : '') + '</h1>' +
+        '<h1 class="title">' + N(g.id) + '</h1>' +
+        /* the provisional tag sits beside the heading, not inside it: inside,
+           the heading's own text and accessible name read as "Latakia
+           provisional name", which asserts the tag as part of the place's name
+           and is the opposite of what the tag is for */
+        (prov ? '<span class="tag">' + T('ui.prov_name') + '</span>' : '') +
         '<p class="prov">' + T('ui.governorate') + '</p>' +
         '</div></div>';
       var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';

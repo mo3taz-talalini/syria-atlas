@@ -327,7 +327,10 @@ svg.map.marks-mid .mark{opacity:0}
 
 /* The header is one block: the locator and the governorate's name at the top
    together, so neither is left floating alone with a void beside it. */
-.gov-titles{min-width:0}
+.gov-titles{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.gov-titles h1.title{flex:0 1 auto}
+.gov-titles>.tag{flex:0 0 auto;align-self:center}
+.gov-titles>.prov{flex:1 0 100%}
 @media (min-width:900px){
   /* the locator sits on the outer edge, clear of the language switcher,
      level with the name rather than above it */
