@@ -42,6 +42,7 @@
    "ui.end_city",
    "ui.end_gov",
    "ui.enter_button",
+   "ui.evidence",
    "ui.geo_lead",
    "ui.geo_title",
    "ui.gov_index",
@@ -93,6 +94,7 @@
    "ui.row.collection",
    "ui.row.date",
    "ui.row.dims",
+   "ui.row.file_says",
    "ui.row.holder",
    "ui.row.identification",
    "ui.row.maker",
@@ -478,6 +480,17 @@
    }
   ],
   "limits": [
+   "limit:citadel-basalt",
+   "limit:citadel-entrance-editorial",
+   "limit:citadel-excavation-layers",
+   "limit:citadel-fr-source",
+   "limit:citadel-gateway-view",
+   "limit:citadel-mia-source",
+   "limit:citadel-palace-courtyard",
+   "limit:citadel-throne-forecourt",
+   "limit:citadel-tower-ditch",
+   "limit:citadel-visual-adjectives",
+   "limit:citadel-walls-photos",
    "limit:coordinate-matching",
    "limit:entity-types",
    "limit:jableh-documentation",
@@ -529,9 +542,7 @@
    "claim:sec02-intro",
    "claim:sec02-title",
    "claim:sec03-title",
-   "claim:sec04-intro",
    "claim:sec04-title",
-   "claim:sec05-intro",
    "claim:sec05-title"
   ],
   "places": [

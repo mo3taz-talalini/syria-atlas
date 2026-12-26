@@ -2,8 +2,8 @@
  "ar": {
   "percent": 100,
   "strings": {
-   "have": 132,
-   "of": 132,
+   "have": 134,
+   "of": 134,
    "missing": []
   },
   "entities": {
@@ -17,13 +17,13 @@
    "missing": []
   },
   "limits": {
-   "have": 8,
-   "of": 8,
+   "have": 19,
+   "of": 19,
    "missing": []
   },
   "claims": {
-   "have": 45,
-   "of": 45,
+   "have": 43,
+   "of": 43,
    "missing": []
   },
   "places": {
@@ -38,10 +38,10 @@
   }
  },
  "en": {
-  "percent": 92.3,
+  "percent": 88.8,
   "strings": {
-   "have": 132,
-   "of": 132,
+   "have": 134,
+   "of": 134,
    "missing": []
   },
   "entities": {
@@ -56,14 +56,25 @@
   },
   "limits": {
    "have": 7,
-   "of": 8,
+   "of": 19,
    "missing": [
+    "limit:citadel-basalt",
+    "limit:citadel-entrance-editorial",
+    "limit:citadel-excavation-layers",
+    "limit:citadel-fr-source",
+    "limit:citadel-gateway-view",
+    "limit:citadel-mia-source",
+    "limit:citadel-palace-courtyard",
+    "limit:citadel-throne-forecourt",
+    "limit:citadel-tower-ditch",
+    "limit:citadel-visual-adjectives",
+    "limit:citadel-walls-photos",
     "limit:lat-held-claims"
    ]
   },
   "claims": {
-   "have": 25,
-   "of": 45,
+   "have": 23,
+   "of": 43,
    "missing": [
     "claim:lat-cs2",
     "claim:lat-cs3",
