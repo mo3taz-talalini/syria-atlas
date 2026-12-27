@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "source": "ar",
  "required": {
   "strings": [
@@ -558,6 +558,20 @@
    },
    {
     "id": "img:gov-aleppo-matson",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-deir-ez-zor-busayrah",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-idlib-bell",
     "fields": [
      "name",
      "caption"
