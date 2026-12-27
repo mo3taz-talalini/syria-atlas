@@ -576,6 +576,13 @@
      "name",
      "caption"
     ]
+   },
+   {
+    "id": "img:gov-rif-dimashq-bell",
+    "fields": [
+     "name",
+     "caption"
+    ]
    }
   ],
   "limits": [
@@ -592,11 +599,13 @@
    "limit:citadel-walls-photos",
    "limit:coordinate-matching",
    "limit:entity-types",
+   "limit:hasakah-period-photographs",
    "limit:jableh-documentation",
    "limit:jableh-imagery",
    "limit:lat-held-claims",
    "limit:post-2011-condition",
    "limit:refused-images",
+   "limit:rif-dimashq-period-photographs",
    "limit:ugarit-boundary"
   ],
   "claims": [

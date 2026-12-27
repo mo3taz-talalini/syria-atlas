@@ -12,13 +12,13 @@
    "missing": []
   },
   "images": {
-   "have": 54,
-   "of": 54,
+   "have": 55,
+   "of": 55,
    "missing": []
   },
   "limits": {
-   "have": 19,
-   "of": 19,
+   "have": 21,
+   "of": 21,
    "missing": []
   },
   "claims": {
@@ -38,7 +38,7 @@
   }
  },
  "en": {
-  "percent": 86.5,
+  "percent": 85.7,
   "strings": {
    "have": 156,
    "of": 156,
@@ -51,7 +51,7 @@
   },
   "images": {
    "have": 43,
-   "of": 54,
+   "of": 55,
    "missing": [
     "img:citadel-1867-hero",
     "img:gov-latakia-1934",
@@ -63,12 +63,13 @@
     "img:gov-quneitra-matson",
     "img:gov-aleppo-matson",
     "img:gov-deir-ez-zor-busayrah",
-    "img:gov-idlib-bell"
+    "img:gov-idlib-bell",
+    "img:gov-rif-dimashq-bell"
    ]
   },
   "limits": {
    "have": 7,
-   "of": 19,
+   "of": 21,
    "missing": [
     "limit:citadel-basalt",
     "limit:citadel-entrance-editorial",
@@ -81,7 +82,9 @@
     "limit:citadel-tower-ditch",
     "limit:citadel-visual-adjectives",
     "limit:citadel-walls-photos",
-    "limit:lat-held-claims"
+    "limit:hasakah-period-photographs",
+    "limit:lat-held-claims",
+    "limit:rif-dimashq-period-photographs"
    ]
   },
   "claims": {
