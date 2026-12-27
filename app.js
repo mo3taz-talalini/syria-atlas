@@ -569,7 +569,7 @@
       (i.w ? 'width="' + i.w + '" height="' + i.h + '" ' : '') + 'decoding="async" loading="lazy">' +
       '<figcaption><p class="nm">' + (NI(i.id, 'name') || '') + '</p>' +
       (capOf(i) ? '<p class="cap">' + capOf(i) + '</p>' : '') +
-      (i.caption_note ? '<p class="capnote">' + i.caption_note + '</p>' : '') +
+      ((NI(i.id, 'caption_note') || i.caption_note) ? '<p class="capnote">' + (NI(i.id, 'caption_note') || i.caption_note) + '</p>' : '') +
       '<p class="cr">' + creditLine(i) + '</p>' + record(i) + '</figcaption></figure>';
   }
 
