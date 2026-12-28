@@ -73,13 +73,13 @@ a{color:inherit}
   overflow-x:auto;padding:12px 18px;padding-inline-end:56px;background:var(--crumbs);
   border-bottom:1px solid var(--rule);font-size:var(--t-label);scrollbar-width:none}
 .crumbs::-webkit-scrollbar{display:none}
-.crumbs a{text-decoration:none;padding:6px 2px;white-space:nowrap;color:var(--ink-2)}
+.crumbs a,.crumbs .cur{text-decoration:none;padding:6px 2px;white-space:nowrap;color:var(--ink-2)}
 @media (max-width:819px){
   /* sticky costs the reader screen: it is held to roughly 40 px on a phone */
   .crumbs{padding-top:5px;padding-bottom:5px}
-  .crumbs a{padding-top:3px;padding-bottom:3px}
+  .crumbs a,.crumbs .cur{padding-top:3px;padding-bottom:3px}
 }
-.crumbs a[aria-current="page"]{color:var(--ink);font-weight:600}
+.crumbs a[aria-current="page"],.crumbs .cur[aria-current="page"]{color:var(--ink);font-weight:600}
 .crumbs .sep{color:var(--ink-2)}
 .crumbs a:hover{color:var(--ink)}
 main{max-width:1240px;margin:0 auto;padding:0 18px 90px}
