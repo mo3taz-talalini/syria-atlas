@@ -565,6 +565,21 @@
     "name": "The theatre inside the fortifications",
     "caption": "A historical photograph documenting the Roman theatre at Bosra inside the castle, following the description in the Library of Congress record.",
     "crop": "Full frame, at the original aspect ratio"
+   },
+   "img:gov-hama-norias-2023": {
+    "name": "The norias of Hama on the Orontes, 2023",
+    "caption": "The norias of Hama on the Orontes: the large wheel at the centre of the frame, a second one at the right edge, and the stone embankment and the bridge across the river.",
+    "crop": "Frame cut from the original at 16:9: 4000 × 2250 of the 4000 × 3000 original, offset 330 px from the top, then reduced to 1600 × 900."
+   },
+   "img:gov-homs-krak-2018": {
+    "name": "Krak des Chevaliers from the plain, 2018",
+    "caption": "Krak des Chevaliers on its rocky edge seen from the plain opposite: the round towers and the walls, the flowering meadow in the foreground, and the coastal mountains behind.",
+    "crop": "Two frames cut from the 2698 × 3372 portrait original: a wide one, 2698 × 1518 offset 760 px from the top, to 1600 × 900, and a tall one to 800 × 1000."
+   },
+   "img:citadel-entrance-2021": {
+    "name": "The entrance of the citadel and its bridge, 2021",
+    "caption": "The entrance of the Citadel of Aleppo from below the mound: the tower of the outer gate, the eight-arched bridge, and the rock slope beneath it.",
+    "crop": "Frame cut to 16:9 (1564 × 880 of 1787 × 1005); the camera's date stamp at the lower right went with the cut edge, then reduced to 1600 × 900."
    }
   }
  },
