@@ -1436,10 +1436,14 @@
 
   // ---- routing -----------------------------------------------------------
   var crumbs = document.querySelector('.crumbs');
+  /* The last crumb is the place you are standing on, so it is not a link: a
+     self-link is either a no-op or, as it was on every governorate page, a
+     plain path ("/gov/latakia") with no hash for the router to read, which
+     leaves the site and lands on a 404. Only the crumbs above it link. */
   function crumb(items){
     return items.map(function(it, n){
       var last = n === items.length - 1;
-      return (last ? '<a aria-current="page" href="' + it.href + '">' + it.name + '</a>'
+      return (last ? '<span class="cur" aria-current="page">' + it.name + '</span>'
                    : '<a href="' + it.href + '">' + it.name + '</a>') +
              (last ? '' : '<span class="sep" aria-hidden="true">' + T('ui.arrow') + '</span>');
     }).join('');
