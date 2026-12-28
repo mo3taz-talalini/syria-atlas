@@ -12,8 +12,8 @@
    "missing": []
   },
   "images": {
-   "have": 55,
-   "of": 55,
+   "have": 58,
+   "of": 58,
    "missing": []
   },
   "limits": {
@@ -38,7 +38,7 @@
   }
  },
  "en": {
-  "percent": 85.7,
+  "percent": 85.8,
   "strings": {
    "have": 156,
    "of": 156,
@@ -50,8 +50,8 @@
    "missing": []
   },
   "images": {
-   "have": 43,
-   "of": 55,
+   "have": 46,
+   "of": 58,
    "missing": [
     "img:citadel-1867-hero",
     "img:gov-latakia-1934",

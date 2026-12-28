@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "source": "ar",
  "required": {
   "strings": [
@@ -501,6 +501,13 @@
     ]
    },
    {
+    "id": "img:citadel-entrance-2021",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
     "id": "img:citadel-1867-hero",
     "fields": [
      "name",
@@ -529,6 +536,13 @@
     ]
    },
    {
+    "id": "img:gov-hama-norias-2023",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
     "id": "img:gov-hama-matson",
     "fields": [
      "name",
@@ -537,6 +551,13 @@
    },
    {
     "id": "img:gov-raqqa-bell",
+    "fields": [
+     "name",
+     "caption"
+    ]
+   },
+   {
+    "id": "img:gov-homs-krak-2018",
     "fields": [
      "name",
      "caption"
