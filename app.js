@@ -1131,15 +1131,24 @@
       if (document.startViewTransition){
         root.classList.add('vt-theme');
         var landed = false;
+        var vt = null;
         var land = function(){
           if (landed) return;
           landed = true;
+          /* The class is what keeps the browser's own cross-fade switched off.
+             Taking it off while the snapshot tree is still alive hands the
+             frame back to that cross-fade, which starts again from the OLD
+             theme: the page flashes back to day after the wipe has finished
+             and fades a second time. End the transition first, then the class
+             goes; the page underneath is already the new theme, so the swap
+             from snapshot to page cannot be seen. */
+          if (vt){ try { vt.skipTransition(); } catch (e) {} }
           root.classList.remove('vt-theme');
           done();
         };
         /* if the transition cannot start in this frame, land at once */
         var guard = setTimeout(function(){ write(t); land(); }, 150);
-        var vt = document.startViewTransition(function(){ write(t); });
+        vt = document.startViewTransition(function(){ write(t); });
         vt.ready.then(function(){
           clearTimeout(guard);
           var a = root.animate({clipPath: frames(p)},
