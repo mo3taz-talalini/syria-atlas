@@ -2402,6 +2402,16 @@ document.addEventListener('click', function(ev){
     planes.forEach(function(p, i){ p.dataset.f = fs[i]; });
     return true;
   }
+  /* The route paints the page after the address changes, and it may paint it
+     more than once. A timer that guesses when the new hero exists is a guess,
+     and when it guesses early the planes below belong to the page that has
+     just been replaced: the hero then sits still for the whole visit. So the
+     test is not the clock, it is the page: anything that is not the hero on
+     screen right now is stale, and is read again before it is used. */
+  function stale(){
+    if (!hero || !hero.isConnected) return true;
+    return document.querySelector('.level.is-on [data-hero3d]') !== hero;
+  }
   /* The reader meets the hero at the top of the screen, so that is where the
      planes are furthest apart: the spread is mapped to the hero's rise to the
      top of the viewport, not to the middle of its passage. */
@@ -2413,7 +2423,8 @@ document.addEventListener('click', function(ev){
   }
   function paint(){
     raf = 0;
-    if (!hero || !planes.length) return;
+    if (stale() && !gather()) return;
+    if (!planes.length) return;
     var p = progress(), move = false;
     /* the photograph breathes as the reader comes down to it: 1.0 to 1.05
        across its passage, which is the part a still frame can show */
@@ -2455,6 +2466,16 @@ document.addEventListener('click', function(ev){
     kick();
   }
   function build(){ if (reduced()) return; if (gather()) paint(); }
+  /* the hero node is replaced by the route's paint, at a moment the route
+     decides and not this module: watch the tree rather than time it */
+  var moTimer = 0;
+  if (window.MutationObserver){
+    new MutationObserver(function(){
+      if (!stale()) return;
+      clearTimeout(moTimer);
+      moTimer = setTimeout(build, 0);
+    }).observe(document.documentElement, {childList: true, subtree: true});
+  }
   window.addEventListener('scroll', onScroll, {passive: true});
   window.addEventListener('resize', function(){ build(); }, {passive: true});
   if (window.matchMedia && window.matchMedia('(pointer:fine)').matches){
