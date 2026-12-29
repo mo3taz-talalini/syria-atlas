@@ -945,6 +945,9 @@ html.foot-reveal body[data-level="syria"] main::after{height:0}
   text-shadow:0 1px 10px rgba(0,0,0,.95);color:rgba(239,232,218,.86)}
 .sy-open{background:var(--paper)}
 @media (max-width:600px){ .sy-line{font-size:33vw;bottom:9%} }
+/* at phone width the word is full-bleed and the radial's falloff has no room:
+   the plate's own 222px wash carries it instead, so there is no edge to see */
+@media (max-width:600px){ .sy-line::before{display:none} }
 .crumbs,.chrome{background:var(--crumbs);color:var(--ink)}
 .crumbs a{color:var(--ink)}
 .langsel,.themebtn{background:var(--surface-2);color:var(--ink);border-color:var(--rule)}
