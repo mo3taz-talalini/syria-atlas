@@ -174,7 +174,10 @@
   }
   function nextList(items, label){
     if (!items.length) return '<div class="empty"></div>';
-    return '<div class="next"><h2>' + label + '</h2><ul>' + items.join('') + '</ul></div>';
+    /* an empty heading is not a heading: where a group carries no name the
+       list stands on its own rather than emitting an empty h2 into the page */
+    return '<div class="next">' + (label ? '<h2>' + label + '</h2>' : '') +
+      '<ul>' + items.join('') + '</ul></div>';
   }
 
   function renderSyria(){}
