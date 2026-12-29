@@ -458,6 +458,10 @@ svg.map.marks-mid .mark{opacity:0}
 .rec-note{font-size:var(--t-label);line-height:var(--lh-body);color:var(--ink-2);max-width:var(--measure);margin:14px 0 0;
   padding-inline-start:12px;border-inline-start:2px solid var(--rule)}
 .hero{margin:22px 0 0}
+/* where the archive holds no current plate for a governorate, the page opens
+   on its own typography and says so, rather than opening on an old plate */
+.plate-note{margin:18px 0 0;max-width:var(--measure);font-size:var(--t-caption);
+  line-height:var(--lh-body);color:var(--ink-2)}
 .hero img{display:block;width:100%;height:auto;max-height:min(76vh,720px);object-fit:cover}
 .hero figcaption{padding:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .hero .cap{font-size:var(--t-caption)}

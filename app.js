@@ -246,7 +246,16 @@
     var el = document.getElementById('level-gov');
     var imgs = imagesOf(g.id);
     var kids = kidsOf(g.id);
-    var hero = imgs[0] || null;
+    /* A record that belongs to an archival collection can never open a
+       governorate page. He said it on 29 December: the governorates carry no
+       old photograph and no black and white; old plates belong to the history
+       section. So the opening plate is the first image that is not part of a
+       collection, and where the archive has none the page opens on its own
+       typography and says so rather than falling back to an old plate. */
+    var hero = null;
+    for (var hi = 0; hi < imgs.length; hi++){
+      if (!imgs[hi].collection) { hero = imgs[hi]; break; }
+    }
     /* a place the archive holds no coordinate for is marked in its own row:
        the map cannot show it, and the row says so rather than leaving the
        reader to notice that the count and the list disagree */
@@ -288,6 +297,7 @@
         '<p class="prov">' + T('ui.governorate') + '</p>' +
         '</div></div>';
       var rec = prov && !g.documented_by ? '<p class="rec-note">' + T('ui.name_undocumented') + '</p>' : '';
+      var noPlate = !hero ? '<p class="plate-note">' + T('ui.no_modern_plate') + '</p>' : '';
       var heroHtml = hero ? '<figure class="hero">' +
         (hasAsset(hero.tile || hero.local)
           ? '<span class="hero-frame"><picture>' +
@@ -326,7 +336,7 @@
       if (claimsSec) tocItems.push(['#gov-claims', T('ui.toc_claims')]);
       if (limitsHtml) tocItems.push(['#gov-limits', T('ui.toc_limits')]);
       if (cited.length) tocItems.push(['#gov-sources', T('ui.toc_sources')]);
-      return { head: head, hero: heroHtml, rec: rec, note: claimsNote, inv: inv,
+      return { head: head, hero: heroHtml + noPlate, rec: rec, note: claimsNote, inv: inv,
         toc: tocStrip(tocItems), places: places, geo: geo, plates: platesSec,
         claims: claimsSec, limits: limitsHtml,
         alt: '<p class="alt"><a href="#/index/' + g.site_id + '">' + T('ui.gov_index') + ' ←</a></p>' };
@@ -996,8 +1006,7 @@
       /* the archive's own bibliography, counted. The figure is the length of
          the sources list in the data file, never a written-in number. */
       '<p class="src-count"><span class="lbl">' + T('ui.sources').replace(/[:：]\s*$/, '') +
-        '</span> <span class="n" data-count-to="' + ((D.sources || []).length) + '">' +
-        ((D.sources || []).length) + '</span></p>';
+        '</span> <span class="n" data-count-to="0">0</span></p>';
   }
 
 
@@ -2585,7 +2594,8 @@ document.addEventListener('click', function(ev){
 (function(){
   var el = document.querySelector('.src-count .n');
   if (!el) return;
-  var to = parseInt(el.getAttribute('data-count-to'), 10);
+  var bib = document.querySelectorAll('.bib-list li').length;
+  var to = bib || parseInt(el.getAttribute('data-count-to'), 10);
   if (!isFinite(to) || to <= 0) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var done = false;
