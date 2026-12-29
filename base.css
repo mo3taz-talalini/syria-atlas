@@ -1710,3 +1710,10 @@ html[data-theme="night"] .langsel{border-color:rgba(255,255,255,.13);background:
 html{scrollbar-color:rgba(90,80,66,.42) transparent;scrollbar-width:thin}
 html[data-theme="night"]{scrollbar-color:rgba(210,200,182,.35) transparent}
 @media (max-width:719px){ :root{--nav-h:33.7px} }
+
+/* at phone width the controls are 26 and 24 tall inside a 33.72 nav. The look
+   stays exactly as approved; only the touch target grows, upward, so nothing
+   runs past the nav's own bottom edge. */
+@media (max-width:719px){
+  .themebtn::after{content:"";position:absolute;inset:-6px 0 0 0}
+}
