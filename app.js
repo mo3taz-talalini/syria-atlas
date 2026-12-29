@@ -342,20 +342,22 @@
       page.places + page.geo + page.plates + page.claims + page.limits +
       sourcesFooter(cited) + page.alt;
     Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
+    /* the seams and the footer are measured against the page that was just
+       written, so they are rebuilt here rather than guessed at from a timer */
+    if (window.seamsRefresh) window.seamsRefresh();
   }
 
-  /* a small locator built from the national map's own shapes and marks:
-     nothing here is drawn from an invented coordinate */
+  /* The locator: the country drawn as a hairline and this governorate filled
+     solid, its name under it at 11px. No markers, no leaders, no callouts: the
+     places are in the table below with their coordinates and their sources, and
+     the map is not an index of them. */
   function geoBlock(gid, kids){
     var src = document.querySelector('svg.map');
     if (!src) return '';
     var shape = src.querySelector('path.rg[data-gov="' + gid + '"]');
     var marks = src.querySelectorAll('g.mark[data-gov="' + gid + '"]');
-    if (!shape || !marks.length) return '';
+    if (!shape) return '';
     var pts = [];
-    /* The precision of the written number is not the precision of the
-       knowledge of the position: the digits are chosen from the record's own
-       accuracy figure, never from how many the source happened to print. */
     var coord = {};
     (D.places || []).forEach(function(pl){
       var a = (pl.assertions || []).filter(function(x){ return x.id === pl.used; })[0] || (pl.assertions || [])[0];
@@ -370,58 +372,27 @@
     });
     Array.prototype.forEach.call(marks, function(m){
       var c = m.querySelector('.mk-dot');
-      if (c) {
-        var href = m.getAttribute('data-href') || '';
-        var ent = href.replace(/^#\//, '').replace(/\//, ':');
-        pts.push({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'),
-          label: (m.getAttribute('aria-label') || ''), href: href, coord: coord[ent] || '' });
-      }
+      if (!c) return;
+      var href = m.getAttribute('data-href') || '';
+      var ent = href.replace(/^#\//, '').replace(/\//, ':');
+      pts.push({ label: (m.getAttribute('aria-label') || ''), href: href, coord: coord[ent] || '' });
     });
     if (!pts.length) return '';
-    var xs = pts.map(function(p){ return p.x; }), ys = pts.map(function(p){ return p.y; });
-    var pad = 26;
-    var bb = null;
-    try { bb = shape.getBBox(); } catch (e) { bb = null; }
-    var x0 = Math.min.apply(null, xs.concat(bb ? [bb.x] : [])) - pad;
-    var x1 = Math.max.apply(null, xs.concat(bb ? [bb.x + bb.width] : [])) + pad;
-    var y0 = Math.min.apply(null, ys.concat(bb ? [bb.y] : [])) - pad;
-    var y1 = Math.max.apply(null, ys.concat(bb ? [bb.y + bb.height] : [])) + pad;
-    var w = Math.max(x1 - x0, 120), h = Math.max(y1 - y0, 120);
-    /* numbered marks and a numbered list beside the map: at this zoom the
-       names collide with each other and with the coastline, the numbers do not */
-    /* two places can be a few map units apart; the marker is moved for
-       legibility and a leader runs back to the true point, which stays marked,
-       so the page never implies a different position */
-    var dots = pts.map(function(p, i){
-      var ox = p.x, oy = p.y;
-      pts.forEach(function(q, j){
-        if (j < i && Math.abs(q.x - ox) < 13 && Math.abs(q.y - oy) < 13){ ox += 15; oy -= 15; }
-      });
-      p.moved = (ox !== p.x || oy !== p.y);
-      p.ox = ox; p.oy = oy;
-      return (p.moved ? '<line class="mk-lead" x1="' + p.x + '" y1="' + p.y + '" x2="' + ox + '" y2="' + oy + '"/>' +
-        '<circle class="mk-true" cx="' + p.x + '" cy="' + p.y + '" r="1.8"/>' : '') +
-        '<a href="' + (p.href || '#') + '"><circle class="gp" cx="' + ox + '" cy="' + oy + '" r="7"/>' +
-        '<text class="gn" x="' + ox + '" y="' + (oy + 3.6) + '">' + (i + 1) + '</text></a>';
-    }).join('');
-    /* the one documented relation: drawn as a leader to an open ring, because
-       the archive gives a distance and a direction, not a coordinate */
     var ug = pts.filter(function(p){ return /أوغاريت|Ugarit/i.test(p.label); })[0];
-    var rel = '';
-    if (ug) {
-      rel = '<line class="rel-l" x1="' + ug.x + '" y1="' + ug.y + '" x2="' + (ug.x - 26) + '" y2="' + (ug.y - 16) + '"/>' +
-        '<circle class="rel-o" cx="' + (ug.x - 26) + '" cy="' + (ug.y - 16) + '" r="5"/>';
-    }
+    var rel = ug ? '<p class="rel-note">' + T('ui.rel_lead') + '</p>' : '';
+    var line = Array.prototype.map.call(src.querySelectorAll('path.rg'), function(p){
+      return '<path class="loc-line" d="' + p.getAttribute('d') + '"/>';
+    }).join('');
     return '<section class="geo" id="gov-geo"><h2 class="sec-h">' + T('ui.geo_title') + '</h2>' +
-      '<div class="geo-grid"><svg class="loc" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="' + T('ui.geo_title') + '">' +
-      '<path class="loc-shape" d="' + shape.getAttribute('d') + '"/>' + rel + dots + '</svg>' +
+      '<figure class="geo-map"><svg class="loc" viewBox="' + (src.getAttribute('viewBox') || '') + '" role="img" aria-label="' + N('gov:' + gid) + '">' +
+        line + '<path class="loc-fill" d="' + shape.getAttribute('d') + '"/></svg>' +
+      '<figcaption class="geo-cap">' + N('gov:' + gid) + '</figcaption></figure>' +
       '<div class="geo-txt"><p class="geo-lead">' + T('ui.geo_lead') + '</p>' +
       '<ul class="geo-list">' + pts.map(function(p, i){ return '<li><span class="geo-n">' + (i + 1) + '</span><a href="' + (p.href || '#') + '">' + p.label + '</a>' +
         (p.coord ? '<span class="geo-c"><span dir="ltr">' + p.coord.text + '</span>' +
             (p.coord.acc !== null ? ' <span class="geo-acc">' + T('ui.acc') + ' ' + T('unit.m', {n: p.coord.acc}) + '</span>' : '') +
-            (p.coord.src ? ' ' + srcLink(p.coord.src) : '') + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
-      (rel ? '<p class="rel-note"><span class="rel-sw"></span>' + T('ui.rel_lead') + '</p><p class="rel-sub">' + T('ui.no_coords') + '</p>' : '') +
-      '</div></div></section>';
+            (p.coord.src ? ' ' + srcLink(p.coord.src) + '</span>' : '</span>') + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+      rel + '</div></section>';
   }
 
   function provTag(e){
@@ -457,10 +428,20 @@
         if (l.level === 'landmark') rows.push(landmarkRow(l, N(a.id)));
       });
     });
-    el.innerHTML = '<p class="kicker">' + T('ui.city') + '</p><h1 class="title">' + N(c.id) + '</h1>' +
+    /* No hero on a city page. A city page is mostly a pointer to what is in
+       that city, so the word is the object of the first screen, the screen
+       ends where its content ends, and the landmarks carry it: the same quiet
+       list the places index uses, name on a hairline, each one opening its
+       chapter. A photograph the archive happens to hold for the city is an
+       ordinary plate below, with its record at the edge, like every other
+       photograph here; it does not get to be the page's identity. */
+    el.innerHTML = '<p class="kicker">' + T('ui.city') + '</p>' +
+      '<h1 class="title">' + N(c.id) + '</h1>' +
+      (rows.length ? '<div class="places" id="city-places">' + nextList(rows, T('ui.landmarks')) + '</div>' : '') +
       imgs.map(function(i,n){ return fig(i, n === 0); }).join('') +
-      nextList(rows, rows.length ? T('ui.landmarks') : '') +
       (rows.length ? '' : '<p class="endnote">' + T('ui.end_city') + '</p>') +
+      (govOf(c.id) ? '<p class="city-foot"><a href="#/index/' + govOf(c.id).site_id + '">' +
+        T('ui.toc_places') + ' · ' + N(govOf(c.id).id) + '</a></p>' : '') +
       limitsBlock(c.id);
   }
 
@@ -695,7 +676,15 @@
              var ar = I18N && I18N.current() === 'ar';
              var txt = ar ? (x.consequence_ar || '') : (x.consequence || '');
              return txt ? '<p class="cons">' + txt + '</p>' : '';
-           })()) + '</li>';
+           })()) +
+          /* One record's six reasons exist only in English. They are kept whole
+             and verbatim, but behind a disclosure that names the language in
+             its summary, so the reader is told before meeting another script.
+             Nothing is translated, paraphrased, cleaned or dropped. */
+          ((I18N && I18N.current() === 'ar' && x.held_reasons === 'en' && x.statement)
+            ? '<details class="limit-why"><summary>' + T('ui.reasons_en') + '</summary>' +
+              '<p class="why-en" lang="en" dir="ltr">' + x.statement + '</p></details>'
+            : '') + '</li>';
       }).join('') + '</ul></section>';
   }
 
@@ -938,6 +927,9 @@
     /* marks are numbered in reading order, so a missing number always
        means a missing source and never a rendering slip */
     Array.prototype.forEach.call(el.querySelectorAll('.mk'), function(b, i){ b.textContent = i + 1; });
+    /* the seams and the footer are measured against the page that was just
+       written, so they are rebuilt here rather than guessed at from a timer */
+    if (window.seamsRefresh) window.seamsRefresh();
   }
 
   function section(s, relation){
@@ -1000,7 +992,12 @@
     el.innerHTML = '<p class="kicker">' + T('ui.kicker.index') + '</p>' +
       '<h1 class="title">' + (g ? N(g.id) : T('ui.places')) + '</h1>' +
       '<p class="count">' + T('tpl.count_places', {n: places.length}) + '</p>' +
-      nextList(rows, '');
+      nextList(rows, '') +
+      /* the archive's own bibliography, counted. The figure is the length of
+         the sources list in the data file, never a written-in number. */
+      '<p class="src-count"><span class="lbl">' + T('ui.sources').replace(/[:：]\s*$/, '') +
+        '</span> <span class="n" data-count-to="' + ((D.sources || []).length) + '">' +
+        ((D.sources || []).length) + '</span></p>';
   }
 
 
@@ -1082,21 +1079,22 @@
   function themeNow(){
     return document.documentElement.getAttribute('data-theme') || (sysNight() ? 'night' : 'day');
   }
+  /* the pill carries the state itself: the knob travels and the icon morphs,
+     so there is no glyph to swap here, only the label for a screen reader */
   function themeGlyph(){
     if (!themeBtn) return;
     var t = themeNow();
-    themeBtn.textContent = t === 'night' ? '☀' : '☾';
     themeBtn.setAttribute('aria-label', t === 'night' ? T('ui.day_mode') : T('ui.night_mode'));
   }
-  /* The theme switch: a hard-edged circle of the new theme opens from the
-     point the finger pressed and wipes the old one away. The edge is the
-     edge: no blur, no fade, no crossfade. The swap lands under full coverage,
-     so no frame shows day ink on night ground or the reverse. */
+  /* The theme switch: the whole page's tone travels to the other theme over
+     about a second, front-loaded, and the geometry does not move. Measured
+     from the reel he sent: 188 to 27.7 in 1.15 s on the way down, 28 to 188
+     in 1.0 s on the way up, no wipe and no clip. The pill's knob and its icon
+     run on their own clock beside it. */
   var ThemeSwitch = (function(){
     var busy = false;
-    var press = null;          /* where the last press landed, in viewport px */
-    var WIPE_MS = 350;
-    var WIPE_EASE = 'cubic-bezier(.22,.68,.36,1)';   /* fast at the start, settles */
+    var FADE_MS = 1100;
+    var SETTLE_MS = 1250;
     function write(t){
       var root = document.documentElement;
       root.setAttribute('data-theme', t);
@@ -1105,66 +1103,22 @@
       if (meta) meta.setAttribute('content', t === 'night' ? '#0E0C08' : '#F3EEE2');
       themeGlyph();
     }
-    function point(origin){
-      if (press && press.x != null){ var p = press; press = null; return p; }
-      var r = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
-      if (r) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
-      return {x: window.innerWidth / 2, y: window.innerHeight / 2};
-    }
-    function reach(p){
-      var w = Math.max(window.innerWidth, 1), h = Math.max(window.innerHeight, 1);
-      return Math.hypot(Math.max(p.x, w - p.x), Math.max(p.y, h - p.y)) + 2;
-    }
-    function frames(p){
-      return ['circle(0px at ' + p.x + 'px ' + p.y + 'px)',
-              'circle(' + reach(p) + 'px at ' + p.x + 'px ' + p.y + 'px)'];
-    }
     function to(target, origin){
       var root = document.documentElement;
       var t = target || (themeNow() === 'night' ? 'day' : 'night');
-      var p = point(origin);
-      /* the authority's rule: the final state, instantly */
-      if (REDUCED || !root.animate){ write(t); return true; }
+      if (REDUCED){ write(t); return true; }
       if (busy) return false;
       busy = true;
-      var done = function(){ busy = false; };
-      if (document.startViewTransition){
-        root.classList.add('vt-theme');
-        var landed = false;
-        var vt = null;
-        var land = function(){
-          if (landed) return;
-          landed = true;
-          /* The class is what keeps the browser's own cross-fade switched off.
-             Taking it off while the snapshot tree is still alive hands the
-             frame back to that cross-fade, which starts again from the OLD
-             theme: the page flashes back to day after the wipe has finished
-             and fades a second time. End the transition first, then the class
-             goes; the page underneath is already the new theme, so the swap
-             from snapshot to page cannot be seen. */
-          if (vt){ try { vt.skipTransition(); } catch (e) {} }
-          root.classList.remove('vt-theme');
-          done();
-        };
-        /* if the transition cannot start in this frame, land at once */
-        var guard = setTimeout(function(){ write(t); land(); }, 150);
-        vt = document.startViewTransition(function(){ write(t); });
-        vt.ready.then(function(){
-          clearTimeout(guard);
-          var a = root.animate({clipPath: frames(p)},
-            {duration: WIPE_MS, easing: WIPE_EASE, fill: 'forwards',
-             pseudoElement: '::view-transition-new(root)'});
-          a.finished.then(land, land);
-        }, function(){ clearTimeout(guard); land(); });
-        return true;
-      }
-      /* no transition engine: the swap is the whole interaction */
+      root.classList.add('theme-fade');
       write(t);
-      done();
+      setTimeout(function(){
+        root.classList.remove('theme-fade');
+        busy = false;
+      }, SETTLE_MS);
       return true;
     }
     return {to: to, busy: function(){ return busy; },
-            pressAt: function(p){ press = p; }};
+            pressAt: function(p){}};
   })();
   if (themeBtn){
     /* the circle starts where the finger landed, not at the screen's centre */
@@ -2490,4 +2444,168 @@ document.addEventListener('click', function(ev){
   else build();
   window.__hero3d = function(){ return {planes: planes.length, maxTravel: maxTravel,
     y: planes.map(function(p){ return +(p.dataset.y || 0); }) }; };
+})();
+
+/* ---- one motion, in the content only -------------------------------------
+   The hairline under a section heading draws itself once as the heading
+   enters the reading area. Both are about 320ms, one element at a
+   time, nothing in the chrome, nothing that replays: the observer stops
+   watching an element the moment it has arrived. Reduced motion, and a browser
+   without IntersectionObserver, get the end state and no transition at all. */
+(function(){
+  /* One observer for the page, one state per block: the block carries .is-in
+     and every child reads it, so a child can never be left half-faded on its
+     own. A block already on screen when the page arrives is settled before the
+     first paint; a block the reader jumps past is settled in the same frame;
+     reduced motion, and a browser without IntersectionObserver, get the final
+     state with no transition at all. */
+  var SEL = '.sec-h, .seq-h, .sec, h1.sy-line, h1.title, figure.hero, figure.plate';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window) || (reduce && reduce.matches)) return;
+  var html = document.documentElement;
+  function vh(){ return window.innerHeight; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, {rootMargin: '0px 0px -10% 0px', threshold: 0.06});
+  /* the page's name is clipped by a mask and rises into place */
+  function masks(root){
+    Array.prototype.forEach.call(root.querySelectorAll('h1.sy-line, h1.title'), function(h){
+      if (h.dataset.mvMask) return;
+      h.dataset.mvMask = '1';
+      var clip = document.createElement('span');
+      clip.className = 'mv-clip';
+      var w = document.createElement('span');
+      w.className = 'mv-w';
+      while (h.firstChild) w.appendChild(h.firstChild);
+      clip.appendChild(w);
+      h.appendChild(clip);
+      h.classList.add('mv-mask');
+    });
+  }
+  function settle(el){
+    el.classList.add('mv-now');
+    el.classList.add('is-in');
+    io.unobserve(el);
+  }
+  function scan(){
+    masks(document);
+    Array.prototype.forEach.call(document.querySelectorAll(SEL), function(el){
+      if (el.dataset.mv) return;
+      el.dataset.mv = '1';
+      /* the page's own name plays its reveal once even when it starts on
+         screen: it is the identity of the page arriving, not content the
+         reader has to wait for, and it is legible in a third of a second */
+      var isName = el.tagName === 'H1';
+      if (!isName && el.getBoundingClientRect().top < vh() * 0.9) settle(el);
+      else io.observe(el);
+    });
+    html.classList.add('mv-ready');
+  }
+  /* a fast scroll must not strand a block: anything that should already have
+     arrived and has not lands in its final state in the same frame */
+  var queued = null;
+  function sweep(){
+    queued = null;
+    Array.prototype.forEach.call(document.querySelectorAll(SEL), function(el){
+      if (el.classList.contains('is-in')) return;
+      if (el.getBoundingClientRect().bottom < vh() * 0.9) settle(el);
+    });
+    drift();
+  }
+  function queue(){ if (!queued) queued = requestAnimationFrame(sweep); }
+  /* the image keeps moving with the page: a few percent over its whole travel,
+     scroll-linked, never a loop and never a bounce */
+  var drifting = [];
+  function collect(){
+    drifting = Array.prototype.slice.call(document.querySelectorAll('figure.plate img, figure.hero .hero-frame'));
+    drift();
+  }
+  function drift(){
+    var h = vh();
+    for (var i = 0; i < drifting.length; i++){
+      var el = drifting[i], r = el.getBoundingClientRect();
+      if (r.bottom < -h || r.top > h * 2) continue;
+      var p = (r.top + r.height / 2 - h / 2) / (h + r.height);
+      if (p > 1) p = 1;
+      if (p < -1) p = -1;
+      el.style.setProperty('--dy', (p * -14).toFixed(2) + 'px');
+    }
+  }
+  ['gov','landmark','city'].forEach(function(k){
+    var el = document.getElementById('level-' + k);
+    if (el && 'MutationObserver' in window){
+      new MutationObserver(function(){ setTimeout(function(){ collect(); queue(); }, 40); })
+        .observe(el, {childList: true});
+    }
+  });
+  window.addEventListener('hashchange', function(){ setTimeout(function(){ collect(); queue(); }, 90); });
+  window.addEventListener('scroll', queue, {passive: true});
+  window.addEventListener('resize', queue, {passive: true});
+  scan();
+  collect();
+  setTimeout(function(){ collect(); queue(); }, 200);
+  setTimeout(function(){ collect(); queue(); }, 800);
+})();
+
+/* ---- the first screen leaves slower than its word ----------------------
+   The photograph slides under the page as the reader scrolls away, at about
+   six tenths of the page's rate, while the word travels with the page and its
+   credit stays on the plate. It is the page moving that does this: nothing
+   plays, nothing arrives. */
+(function(){
+  var open = document.querySelector('.sy-open');
+  if (!open) return;
+  var img = open.querySelector('.sy-plate img');
+  if (!img) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var queued = false;
+  function apply(){
+    queued = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var h = open.offsetHeight || 1;
+    if (y > h * 1.2) y = h * 1.2;
+    img.style.setProperty('--py', (y * 0.4).toFixed(1) + 'px');
+  }
+  window.addEventListener('scroll', function(){
+    if (!queued){ queued = true; requestAnimationFrame(apply); }
+  }, {passive: true});
+  apply();
+})();
+
+/* ---- the bibliography counts itself up ---------------------------------
+   One figure, once, on the index footer: the number of sources the archive
+   actually cites, taken from the data rather than written in. It counts from
+   zero when the block first comes into view, in 1.1 s, and never again on the
+   same load. Reduced motion prints the final figure and skips the count. */
+(function(){
+  var el = document.querySelector('.src-count .n');
+  if (!el) return;
+  var to = parseInt(el.getAttribute('data-count-to'), 10);
+  if (!isFinite(to) || to <= 0) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = false;
+  function group(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function land(){ el.textContent = group(to); }
+  if (reduce || !('IntersectionObserver' in window)){ land(); return; }
+  function run(){
+    if (done) return; done = true;
+    var t0 = null, DUR = 1100;
+    function step(now){
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3);      /* ease-out cubic */
+      el.textContent = group(Math.round(to * e));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  el.textContent = group(0);
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) run(); });
+  }, {threshold: 0.6}).observe(el.parentNode);
 })();

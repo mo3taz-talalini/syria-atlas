@@ -7,7 +7,7 @@
     "name": "العربية",
     "dir": "rtl",
     "font": {
-     "ui": "'IBM Plex Sans Arabic',system-ui,sans-serif",
+     "ui": "Amiri,'Amiri Fallback',serif",
      "display": "Amiri,'Amiri Fallback',serif"
     }
    },
@@ -67,6 +67,7 @@
    "ui.records": "السجلات",
    "ui.unknowns": "ما لا يعرفه الأرشيف",
    "ui.limits": "حدود المعرفة",
+   "ui.reasons_en": "الأسباب (بالإنجليزية)",
    "ui.location": "الموضع",
    "ui.col.source": "المصدر",
    "ui.col.method": "الطريقة",
@@ -224,6 +225,7 @@
    "ui.records": "Records",
    "ui.unknowns": "What the archive does not know",
    "ui.limits": "Limits of the available evidence",
+   "ui.reasons_en": "The reasons (in English)",
    "ui.method.osm": "Centre of the mapped area",
    "ui.method.published": "Published coordinates",
    "ui.basis_choice": "Basis for selection",

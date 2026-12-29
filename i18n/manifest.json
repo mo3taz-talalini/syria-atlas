@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "source": "ar",
  "required": {
   "strings": [
@@ -104,6 +104,7 @@
    "ui.prev",
    "ui.prov_name",
    "ui.provisional",
+   "ui.reasons_en",
    "ui.record",
    "ui.record_location",
    "ui.records",
