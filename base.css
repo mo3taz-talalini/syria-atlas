@@ -932,6 +932,13 @@ html.foot-reveal body[data-level="syria"] main::after{height:0}
    by size, no second typeface, no rules doing work that size can do, and the
    gold accent kept for things that are live rather than sprinkled. */
 .sy-line{font-size:20vw;line-height:.9;bottom:11%;letter-spacing:0}
+/* the word carries its own ground, so the photograph behind it can be anything:
+   a soft radial that never reaches the box edge, behind the ink, clipped with
+   the word's own reveal */
+.sy-line{isolation:isolate}
+.sy-line::before{content:"";position:absolute;inset:-14% -12%;z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(8,6,4,.58) 0%,rgba(8,6,4,.58) 85%,rgba(8,6,4,0) 100%);
+  pointer-events:none}
 .sy-plate figcaption{background:none;font-size:12px;
   text-shadow:0 1px 10px rgba(0,0,0,.95);color:rgba(239,232,218,.86)}
 .sy-open{background:var(--paper)}
@@ -1005,9 +1012,10 @@ html[data-theme="night"] body[data-level="syria"] svg.map .rg{fill:transparent;s
      reading pace, so the eye meets the letters in order rather than all at
      once. Under reduced motion the word is simply there. */
   .sy-line{animation:sy-word 1000ms cubic-bezier(.22,1,.36,1) 140ms both;will-change:clip-path}
+  /* the reveal ends a hair outside the box so the word's own ground is not cut */
 }
 @keyframes sy-settle{from{transform:scale(1.075)}to{transform:scale(1.0)}}
-@keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(-14% -12%)}}
 
 /* ================= the second screen is one object ======================
    It was an apparatus: a small map in a corner, three columns of names, two
