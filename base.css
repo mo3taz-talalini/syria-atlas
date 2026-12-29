@@ -946,8 +946,8 @@ html.foot-reveal body[data-level="syria"] main::after{height:0}
 .crumbs,.chrome{background:var(--crumbs);color:var(--ink)}
 .crumbs a{color:var(--ink)}
 .langsel,.themebtn{background:var(--surface-2);color:var(--ink);border-color:var(--rule)}
-.sy-plate::after{content:'';position:absolute;inset-inline:0;bottom:0;height:26%;
-  background:linear-gradient(to top,rgba(10,8,6,.86) 0%,rgba(13,12,10,.55) 46%,rgba(13,12,10,0));
+.sy-plate::after{content:'';position:absolute;inset-inline:0;bottom:0;height:222px;
+  background:linear-gradient(to top,rgba(14,10,7,.88) 0%,rgba(14,10,7,0) 100%);
   pointer-events:none}
 body[data-level="syria"] .sy-names .readout,
 body[data-level="syria"] .sy-names .alt{font-size:12px;color:var(--ink-2)}
