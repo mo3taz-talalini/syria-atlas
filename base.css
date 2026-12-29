@@ -6,6 +6,8 @@
    text. Arabic takes no letter-spacing; English small labels take 0.08em.
    Sizes are given at 390 and at 1440 and interpolate between. */
 :root{
+  /* the nav's measured height, so the opening plate ends exactly at the fold */
+  --nav-h:55.2px;
   --t-hero:clamp(40px,calc(3.05vw + 28.1px),72px);
   --t-section:clamp(30px,calc(1.143vw + 25.5px),42px);
   --t-sub:clamp(22px,calc(.571vw + 19.8px),28px);
@@ -862,7 +864,7 @@ html.foot-reveal main::after{content:"";display:block;height:var(--foot-h,120px)
    follows is deliberately quiet; the names below it are loud again. */
 :root{--t-display:clamp(68px,13.5vw,200px);--t-body:clamp(15px,calc(.16vw + 14.4px),16.5px);
   --lh-body:1.52}
-.sy-open{position:relative;z-index:1;background:var(--paper);height:calc(100svh - 46px);min-height:460px;margin:0;overflow:hidden}
+.sy-open{position:relative;z-index:1;background:var(--paper);height:calc(100svh - var(--nav-h));min-height:460px;margin:0;overflow:hidden}
 body:not([data-level="syria"]) .sy-open{display:none}
 .sy-plate{margin:0;position:absolute;inset:0}
 .sy-plate picture,.sy-plate img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1697,3 +1699,9 @@ html[data-theme="night"] .langsel{border-color:rgba(255,255,255,.13);background:
   --ease-exit:cubic-bezier(.4,0,1,1);
   --ease-in:cubic-bezier(.22,1,.36,1);
 }
+
+/* the scrollbar sat over the photograph with a #FCFCFC track, the brightest
+   thing in the frame. Paint the track away and keep the thumb quiet. */
+html{scrollbar-color:rgba(90,80,66,.42) transparent;scrollbar-width:thin}
+html[data-theme="night"]{scrollbar-color:rgba(210,200,182,.35) transparent}
+@media (max-width:719px){ :root{--nav-h:33.7px} }
