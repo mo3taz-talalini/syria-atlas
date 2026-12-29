@@ -998,16 +998,13 @@ html[data-theme="night"] body[data-level="syria"] svg.map .rg{fill:transparent;s
    leftward, once, on load. No bounce, no loop, nothing that repeats. Under
    reduced motion both are simply absent, and the page is the still. */
 @media (prefers-reduced-motion:no-preference){
-  .sy-plate img{animation:sy-settle 16s cubic-bezier(.15,.72,.24,1) both;will-change:transform}
+  .sy-plate img{animation:sy-settle 1.1s cubic-bezier(.16,.84,.24,1) both;will-change:auto}
   /* the word arrives letter by letter, but Arabic joins its letters: split it
      into spans and it stops being a word. So the reveal travels across the
      word instead, a soft edge moving from its first letter to its last at a
      reading pace, so the eye meets the letters in order rather than all at
      once. Under reduced motion the word is simply there. */
   .sy-line{animation:sy-word 1000ms cubic-bezier(.22,1,.36,1) 140ms both;will-change:clip-path}
-}
-@keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
-  to{-webkit-mask-position:-105% 0;mask-position:-105% 0}
 }
 @keyframes sy-settle{from{transform:scale(1.075)}to{transform:scale(1.0)}}
 @keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
@@ -1549,4 +1546,149 @@ html.mv-ready .mv-now *::after{transition:none !important}
   html.mv-ready figure.hero .hero-frame{scale:1;translate:none;transition:none}
   html.mv-ready figure.plate figcaption > *,
   html.mv-ready figure.hero figcaption > *{opacity:1;translate:none;transition:none}
+}
+
+/* the credit on the opening plate carried no ground at all: 12px cream at 86%
+   laid straight on the photograph, and the photograph under it is the lit path
+   where the stone and the haze are brightest, so the one line that carries the
+   licence was the least legible type on the page. It now carries its own
+   ground, the same move the chapter plates already make, and full ink on it. */
+.sy-open .sy-plate figcaption{
+  color:#F6F0E2;text-shadow:0 1px 2px rgba(0,0,0,.85);isolation:isolate}
+.sy-open .sy-plate figcaption::before{
+  content:"";position:absolute;top:-22px;bottom:0;left:0;right:-118px;z-index:-1;
+  background:rgba(8,9,11,.95);
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%),
+    linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 0%,#000 80%,transparent 100%),
+    linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
+  mask-composite:intersect}
+
+/* ================= the theme control, to the reel's spec =================
+   4:1 pill, radius half its height. The knob is a circle whose diameter is
+   the pill's height and it stands proud of the rim rather than sitting inside
+   it. One beat on press: the ground and the control change inside the same
+   0.20 s on the same ease-out. No bounce, no loop, and no collapse to the knob
+   alone, because this control lives in a fixed bar and must not change size
+   under the pointer. */
+:root{
+  --tb-h:26px; --tb-w:104px; --tb-r:13px;
+  --tb-dur:.2s; --tb-ease:cubic-bezier(.22,1,.36,1);
+  --tb-glass:rgba(255,255,255,.50);
+  --tb-rim:rgba(255,255,255,.92);
+  --tb-shadow:0 3px 12px rgba(20,16,10,.16),0 1px 2px rgba(20,16,10,.08);
+  --tb-knob:radial-gradient(circle at 34% 28%,#FFFFFF 0%,#FBF6EA 56%,#EFE8DA 100%);
+  --tb-knob-shadow:0 2px 6px rgba(20,16,10,.26),0 0 0 .5px rgba(20,16,10,.06),inset 0 1px 0 rgba(255,255,255,.95);
+  --tb-glyph:#0D0C0A; --tb-label:var(--ink-2);
+}
+html[data-theme="night"]{
+  --tb-glass:rgba(46,44,41,.86);
+  --tb-rim:rgba(255,255,255,.38);
+  --tb-shadow:0 10px 24px rgba(0,0,0,.66),0 0 0 1px rgba(0,0,0,.35);
+  --tb-knob:radial-gradient(circle at 34% 28%,#3B3833 0%,#262421 58%,#1A1917 100%);
+  --tb-knob-shadow:0 2px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);
+  --tb-glyph:#F4EFE2; --tb-label:var(--ink);
+}
+.themebtn{position:relative;display:flex;align-items:center;width:var(--tb-w);height:var(--tb-h);
+  padding:0;overflow:visible;cursor:pointer;border-radius:var(--tb-r);
+  border:1px solid var(--tb-rim);background:var(--tb-glass);box-shadow:var(--tb-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  transition:background-color var(--tb-dur) var(--tb-ease),border-color var(--tb-dur) var(--tb-ease),
+    box-shadow var(--tb-dur) var(--tb-ease)}
+.themebtn:active{transform:none}
+.tb-knob{position:absolute;top:-1px;right:-1px;width:calc(var(--tb-h) + 2px);height:calc(var(--tb-h) + 2px);
+  border-radius:50%;display:grid;place-items:center;background:var(--tb-knob);
+  box-shadow:var(--tb-knob-shadow);
+  transition:transform var(--tb-dur) var(--tb-ease),background var(--tb-dur) var(--tb-ease),
+    box-shadow var(--tb-dur) var(--tb-ease)}
+html[data-theme="night"] .tb-knob{transform:translateX(calc(-1 * (var(--tb-w) - var(--tb-h))))}
+.tb-ico{width:15px;height:15px;display:block;overflow:visible;color:var(--tb-glyph);
+  transition:color var(--tb-dur) var(--tb-ease)}
+.tb-rays line{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;transform-origin:12px 12px;
+  transition:opacity var(--tb-dur) var(--tb-ease),transform var(--tb-dur) var(--tb-ease)}
+html[data-theme="night"] .tb-rays line{opacity:0;transform:scale(.35)}
+.tb-body{transition:opacity var(--tb-dur) var(--tb-ease)}
+.tb-bite{transition:transform var(--tb-dur) var(--tb-ease)}
+html[data-theme="night"] .tb-bite{transform:translateX(-12.4px)}
+.tb-ring{display:none}
+.tb-lb{position:absolute;top:0;height:var(--tb-h);line-height:var(--tb-h);
+  font-size:10.5px;font-family:var(--font-ui);color:var(--tb-label);white-space:nowrap;
+  transition:opacity var(--tb-dur) var(--tb-ease),transform var(--tb-dur) var(--tb-ease)}
+.tb-lb-day{left:10px;opacity:1;transform:none}
+.tb-lb-night{right:10px;opacity:0;transform:translateX(-4px)}
+html[data-theme="night"] .tb-lb-day{opacity:0;transform:translateX(4px)}
+html[data-theme="night"] .tb-lb-night{opacity:1;transform:none}
+/* the ground change is the same beat as the control, not a slower one */
+html.theme-fade,html.theme-fade *{
+  transition:background-color var(--tb-dur) var(--tb-ease),color var(--tb-dur) var(--tb-ease),
+    border-color var(--tb-dur) var(--tb-ease),fill var(--tb-dur) var(--tb-ease),
+    stroke var(--tb-dur) var(--tb-ease),box-shadow var(--tb-dur) var(--tb-ease) !important}
+/* the old icon carried a 1.95 s morph and a 4.2 s loop; the spec is one beat
+   of 0.20 s and nothing that runs on its own, so those are cancelled here */
+html[data-theme="night"] .tb-body{animation:none}
+html[data-theme="night"] .tb-ring{animation:none;display:none}
+/* the knob has to travel in the same beat as the ground, so the global
+   crossfade carries transform and opacity too, not only colour */
+html.theme-fade,html.theme-fade *{
+  transition:background-color var(--tb-dur) var(--tb-ease),color var(--tb-dur) var(--tb-ease),
+    border-color var(--tb-dur) var(--tb-ease),fill var(--tb-dur) var(--tb-ease),
+    stroke var(--tb-dur) var(--tb-ease),box-shadow var(--tb-dur) var(--tb-ease),
+    transform var(--tb-dur) var(--tb-ease),opacity var(--tb-dur) var(--tb-ease) !important}
+
+/* ================= the photograph at night ==============================
+   One rule, and it is a grade, not a filter: the plate keeps its own crop and
+   its own light, but at night the exposure comes down and the colour comes
+   off it, the sky and the far hills are washed toward the night ground, and
+   the stone keeps the warm dusk light that is the only light in the frame.
+   Both halves are tokens, so the grade is tuned in one place and rides the
+   same 0.20 s beat as the ground. Day is the identity, so the picture is
+   untouched in the theme he approved. */
+:root{
+  --plate-wash:linear-gradient(to top,rgba(11,9,7,.55),rgba(11,9,7,0) 30%);
+  --plate-blend:normal;
+}
+html[data-theme="night"]{
+  --plate-filter:brightness(.50) contrast(1.22) saturate(.68) hue-rotate(-6deg);
+  --plate-wash:linear-gradient(to bottom,
+      rgba(8,11,22,.82) 0%, rgba(9,12,22,.66) 30%, rgba(12,13,20,.44) 54%,
+      rgba(28,18,9,.26) 74%, rgba(6,6,9,.56) 100%),
+    radial-gradient(130% 95% at 50% 64%, rgba(0,0,0,0) 34%, rgba(0,0,0,.62) 100%);
+  --plate-blend:multiply;
+}
+html[data-theme="night"] .sy-plate img{filter:var(--plate-filter);transition:filter var(--tb-dur) var(--tb-ease)}
+.sy-plate::after{transition:opacity var(--tb-dur) var(--tb-ease),background var(--tb-dur) var(--tb-ease)}
+html[data-theme="night"] .sy-plate::after{
+  display:block;inset:0;height:auto;background:var(--plate-wash);mix-blend-mode:var(--plate-blend)}
+/* the plate is full-bleed in both themes: it is the page, not a picture
+   mounted inside a frame */
+html[data-theme="night"] .sy-plate{inset:0;border:0}
+html.theme-fade,html.theme-fade *{
+  transition:background-color var(--tb-dur) var(--tb-ease),color var(--tb-dur) var(--tb-ease),
+    border-color var(--tb-dur) var(--tb-ease),fill var(--tb-dur) var(--tb-ease),
+    stroke var(--tb-dur) var(--tb-ease),box-shadow var(--tb-dur) var(--tb-ease),
+    transform var(--tb-dur) var(--tb-ease),opacity var(--tb-dur) var(--tb-ease),
+    filter var(--tb-dur) var(--tb-ease) !important}
+
+/* the theme control is the primary object in this corner and the language
+   selector is secondary, so the control carries the edge and the lift and the
+   selector stands down to a hairline in the same theme */
+html[data-theme="night"] .langsel{border-color:rgba(255,255,255,.13);background:transparent;color:var(--ink-2)}
+
+/* ================= motion tokens, from the plan's 5.1 ===================
+   Seven durations and three curves, and nothing outside them. Every
+   transition and every animation in the file is meant to name one of these;
+   a number that is not in this block is the tell that a piece was pasted in
+   from somewhere else. */
+:root{
+  --flip:90ms;      /* a state that changes: toggle, tab, theme */
+  --answer:180ms;   /* a control answering the pointer or the key */
+  --enter:260ms;    /* an element arriving in place */
+  --panel:420ms;    /* a panel or menu opening */
+  --theme:700ms;    /* the day/night crossfade */
+  --hero:900ms;     /* the entrance */
+  --perform:1800ms; /* the performance pass */
+  --ease-std:cubic-bezier(.2,.8,.2,1);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+  --ease-in:cubic-bezier(.22,1,.36,1);
 }
