@@ -1000,17 +1000,9 @@ html[data-theme="night"] body[data-level="syria"] svg.map .rg{fill:transparent;s
      word instead, a soft edge moving from its first letter to its last at a
      reading pace, so the eye meets the letters in order rather than all at
      once. Under reduced motion the word is simply there. */
-  .sy-line{
-    -webkit-mask-image:linear-gradient(to left,#000 0 88%,rgba(0,0,0,0) 100%);
-    mask-image:linear-gradient(to left,#000 0 88%,rgba(0,0,0,0) 100%);
-    -webkit-mask-size:260% 100%;mask-size:260% 100%;
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    animation:sy-sweep 900ms cubic-bezier(.22,.75,.22,1) 120ms both}
+  .sy-line{animation:sy-word 1000ms cubic-bezier(.22,1,.36,1) 140ms both;will-change:clip-path}
 }
-/* the sweep must finish with the word completely uncovered: the mask's
-   opaque band has to travel past the whole word, not stop inside it */
-@keyframes sy-sweep{
-  from{-webkit-mask-position:170% 0;mask-position:170% 0}
+@keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
   to{-webkit-mask-position:-105% 0;mask-position:-105% 0}
 }
 @keyframes sy-settle{from{transform:scale(1.075)}to{transform:scale(1.0)}}
