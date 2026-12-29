@@ -1001,15 +1001,17 @@ html[data-theme="night"] body[data-level="syria"] svg.map .rg{fill:transparent;s
      reading pace, so the eye meets the letters in order rather than all at
      once. Under reduced motion the word is simply there. */
   .sy-line{
-    -webkit-mask-image:linear-gradient(to left,#000 0 52%,rgba(0,0,0,0) 100%);
-    mask-image:linear-gradient(to left,#000 0 52%,rgba(0,0,0,0) 100%);
-    -webkit-mask-size:230% 100%;mask-size:230% 100%;
+    -webkit-mask-image:linear-gradient(to left,#000 0 88%,rgba(0,0,0,0) 100%);
+    mask-image:linear-gradient(to left,#000 0 88%,rgba(0,0,0,0) 100%);
+    -webkit-mask-size:260% 100%;mask-size:260% 100%;
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     animation:sy-sweep 900ms cubic-bezier(.22,.75,.22,1) 120ms both}
 }
+/* the sweep must finish with the word completely uncovered: the mask's
+   opaque band has to travel past the whole word, not stop inside it */
 @keyframes sy-sweep{
-  from{-webkit-mask-position:150% 0;mask-position:150% 0}
-  to{-webkit-mask-position:-40% 0;mask-position:-40% 0}
+  from{-webkit-mask-position:170% 0;mask-position:170% 0}
+  to{-webkit-mask-position:-105% 0;mask-position:-105% 0}
 }
 @keyframes sy-settle{from{transform:scale(1.075)}to{transform:scale(1.0)}}
 @keyframes sy-word{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
