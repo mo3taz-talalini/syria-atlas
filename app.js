@@ -1446,7 +1446,7 @@
     '#/gov/damascus': 'gov/damascus/'};
   function canonicalOf(h){
     if (Object.prototype.hasOwnProperty.call(PATHS, h)) return SITE + PATHS[h];
-    return SITE + '#' + h;
+    return SITE + h;   /* h already carries its hash */
   }
   function metaTag(attr, name, value){
     var el = document.head.querySelector('meta[' + attr + '="' + name + '"]');
