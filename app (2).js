@@ -1466,7 +1466,8 @@
   }
   function shareText(h){
     var ar = window.ATLAS_SHARE || {}, en = window.ATLAS_SHARE_EN || {};
-    var lvl = levelOf(h);
+    var bare = h.replace(/^#/, '');       /* the route without its hash */
+    var lvl = levelOf(bare);
     if (langCode() === 'en'){
       var rec = en[h] || en[lvl] || en['#/'];
       var nm = nameFor(h);
@@ -1475,8 +1476,8 @@
     if (ar[h]) return ar[h];
     /* the one route family without a line of its own: a governorate's places
        index borrows the index's description and the governorate's name */
-    if (h.indexOf('/index/') === 0 && ar['#/index']){
-      return {t: T('ui.gov_index') + ' ' + nameFor(h) + ' — ' + T('ui.syria'), d: ar['#/index'].d};
+    if (bare.indexOf('/index/') === 0 && ar['#/index']){
+      return {t: T('ui.gov_index') + ' ' + nameFor(bare) + ' — ' + T('ui.syria'), d: ar['#/index'].d};
     }
     return {t: T('ui.page_title'), d: (ar['#/'] || {}).d || ''};
   }
