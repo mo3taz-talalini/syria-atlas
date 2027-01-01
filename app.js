@@ -1427,8 +1427,74 @@
   var pendingAnchor = null;
   function anchorHash(h){ return !!h && h.charAt(0) !== '/'; }
 
+  /* an entry page names its route in the document itself: its address carries
+     no fragment, and the head it ships has to describe the page it opens */
+  var entryRoute = document.documentElement.getAttribute('data-route') || null;
+  function routeHash(){ return routeOverride || location.hash || entryRoute || '#/'; }
+
+  /* ---- the card ---------------------------------------------------------
+     A card is read by something that never runs this page, so the words also
+     live in the head of the document (and, route by route, in the entry pages
+     under gov/ and index/). This block keeps the open document honest: the tab
+     title and the tags follow the route, so two routes in one document never
+     claim the same title. The text itself is in share.js, written by hand for
+     each route. */
+  var SITE = 'https://mo3taz-talalini.github.io/syria-atlas/';
+  /* the routes that are also served as a file of their own, and where */
+  var PATHS = {'#/': '', '#/index': 'index/', '#/gov/aleppo': 'gov/aleppo/',
+    '#/gov/homs': 'gov/homs/', '#/gov/latakia': 'gov/latakia/',
+    '#/gov/damascus': 'gov/damascus/'};
+  function canonicalOf(h){
+    if (Object.prototype.hasOwnProperty.call(PATHS, h)) return SITE + PATHS[h];
+    return SITE + '#' + h;
+  }
+  function metaTag(attr, name, value){
+    var el = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (!el){ el = document.createElement('meta'); el.setAttribute(attr, name); document.head.appendChild(el); }
+    el.setAttribute('content', value);
+  }
+  function linkTag(rel, href){
+    var el = document.head.querySelector('link[rel="' + rel + '"]');
+    if (!el){ el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+    el.setAttribute('href', href);
+  }
+  function nameFor(h){
+    var m = h.match(/^\/(gov|city|landmark)\/([a-z-]+)$/);
+    if (!m) return '';
+    var e = E[m[1] + ':' + m[2]];
+    return e ? N(e.id) : '';
+  }
+  function shareText(h){
+    var ar = window.ATLAS_SHARE || {}, en = window.ATLAS_SHARE_EN || {};
+    var lvl = levelOf(h);
+    if (langCode() === 'en'){
+      var rec = en[h] || en[lvl] || en['#/'];
+      var nm = nameFor(h);
+      return {t: (nm && rec.t === 'Syria') ? nm + ' — Syria' : rec.t, d: rec.d};
+    }
+    if (ar[h]) return ar[h];
+    /* the one route family without a line of its own: a governorate's places
+       index borrows the index's description and the governorate's name */
+    if (h.indexOf('/index/') === 0 && ar['#/index']){
+      return {t: T('ui.gov_index') + ' ' + nameFor(h) + ' — ' + T('ui.syria'), d: ar['#/index'].d};
+    }
+    return {t: T('ui.page_title'), d: (ar['#/'] || {}).d || ''};
+  }
+  function applyShare(h){
+    var s = shareText(h);
+    if (s.t) document.title = s.t;
+    metaTag('name', 'description', s.d);
+    metaTag('property', 'og:title', s.t);
+    metaTag('property', 'og:description', s.d);
+    metaTag('property', 'og:url', canonicalOf(h));
+    metaTag('name', 'twitter:title', s.t);
+    metaTag('name', 'twitter:description', s.d);
+    linkTag('canonical', canonicalOf(h));
+  }
+
   function paint(){
-    var h = (routeOverride || location.hash || '#/').replace(/^#/, '') || '/';
+    var h = routeHash().replace(/^#/, '') || '/';
+    applyShare('#' + h);
     if (!anchorHash(h)) { try { sessionStorage.setItem('atlas:route', h); } catch (e) {} }
     document.body.dataset.level = /^\/index/.test(h) ? 'index' : /^\/gov/.test(h) ? 'gov'
       : /^\/city/.test(h) ? 'city' : /^\/landmark/.test(h) ? 'landmark' : 'syria';
@@ -1509,7 +1575,7 @@
   }
   var routeToken = 0;
   function route(){
-    var h = (routeOverride || location.hash || '#/').replace(/^#/, '') || '/';
+    var h = routeHash().replace(/^#/, '') || '/';
     if (anchorHash(h)){
       /* a citation can point at a record inside a closed disclosure: the
          browser cannot scroll to something that is not there, so open it
@@ -1648,6 +1714,9 @@
   hydrateShell();
   dsetWire();
   route();
+  /* release the blocks base.css holds until the route is painted, in the same
+     frame as that paint, so the first frame the reader sees is the right page */
+  document.documentElement.setAttribute('data-routed', '');
 })();
 
 /* films: no autoplay, no loop, no sound; plays once when asked */

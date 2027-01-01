@@ -1529,12 +1529,18 @@ html.mv-ready .mv-mask .mv-w{display:block;translate:0 105%}
 html.mv-ready .mv-mask.is-in .mv-w{translate:0 0;
   transition:translate .34s cubic-bezier(.2,.7,.2,1)}
 
+/* the entrance scale belongs to the photograph inside the frame, not to the
+   frame itself. The frame is the layout box, and a scaled box is scrollable
+   overflow: 1440 x 1.055 = 1519, so the page carried a 40px horizontal
+   scrollbar until the hero settled, and kept it whenever the hero had not
+   entered the viewport yet. The frame already clips, so the same settle is
+   drawn and nothing spills. */
 html.mv-ready figure.plate:not(.is-in) img,
-html.mv-ready figure.hero:not(.is-in) .hero-frame{scale:1.055}
+html.mv-ready figure.hero:not(.is-in) .hero-frame picture{scale:1.055}
 html.mv-ready figure.plate img,
-html.mv-ready figure.hero .hero-frame{transition:scale .62s cubic-bezier(.2,.7,.2,1)}
+html.mv-ready figure.hero .hero-frame picture{transition:scale .62s cubic-bezier(.2,.7,.2,1)}
 html.mv-ready figure.plate.is-in img,
-html.mv-ready figure.hero.is-in .hero-frame{scale:1}
+html.mv-ready figure.hero.is-in .hero-frame picture{scale:1}
 html.mv-ready figure.plate img,
 html.mv-ready figure.hero .hero-frame{translate:0 var(--dy,0px)}
 
@@ -1558,7 +1564,8 @@ html.mv-ready .mv-now *::after{transition:none !important}
 @media (prefers-reduced-motion:reduce){
   html.mv-ready .mv-mask .mv-w{translate:none;transition:none}
   html.mv-ready figure.plate img,
-  html.mv-ready figure.hero .hero-frame{scale:1;translate:none;transition:none}
+  html.mv-ready figure.hero .hero-frame picture{scale:1;translate:none;transition:none}
+  html.mv-ready figure.hero .hero-frame{translate:none}
   html.mv-ready figure.plate figcaption > *,
   html.mv-ready figure.hero figcaption > *{opacity:1;translate:none;transition:none}
 }
@@ -1609,7 +1616,12 @@ html[data-theme="night"]{
   transition:background-color var(--tb-dur) var(--tb-ease),border-color var(--tb-dur) var(--tb-ease),
     box-shadow var(--tb-dur) var(--tb-ease)}
 .themebtn:active{transform:none}
-.tb-knob{position:absolute;top:-1px;right:-1px;width:calc(var(--tb-h) + 2px);height:calc(var(--tb-h) + 2px);
+/* the knob is the pill's own end cap, not a larger disc laid over it. At
+   --tb-h + 2 it was 28 x 28 in a 26-tall control and its box ran 2px past the
+   control's bottom edge. At --tb-h it sits exactly inside the border box (top
+   and right at -1px cancel the 1px border), and the travel below is already
+   the right distance for it. */
+.tb-knob{position:absolute;top:-1px;right:-1px;width:var(--tb-h);height:var(--tb-h);
   border-radius:50%;display:grid;place-items:center;background:var(--tb-knob);
   box-shadow:var(--tb-knob-shadow);
   transition:transform var(--tb-dur) var(--tb-ease),background var(--tb-dur) var(--tb-ease),
@@ -1624,7 +1636,7 @@ html[data-theme="night"] .tb-rays line{opacity:0;transform:scale(.35)}
 .tb-bite{transition:transform var(--tb-dur) var(--tb-ease)}
 html[data-theme="night"] .tb-bite{transform:translateX(-12.4px)}
 .tb-ring{display:none}
-.tb-lb{position:absolute;top:0;height:var(--tb-h);line-height:var(--tb-h);
+.tb-lb{position:absolute;top:-1px;height:var(--tb-h);line-height:var(--tb-h);
   font-size:10.5px;font-family:var(--font-ui);color:var(--tb-label);white-space:nowrap;
   transition:opacity var(--tb-dur) var(--tb-ease),transform var(--tb-dur) var(--tb-ease)}
 .tb-lb-day{left:10px;opacity:1;transform:none}
@@ -1717,3 +1729,16 @@ html[data-theme="night"]{scrollbar-color:rgba(210,200,182,.35) transparent}
 @media (max-width:719px){
   .themebtn::after{content:"";position:absolute;inset:-6px 0 0 0}
 }
+
+/* ---- the first paint is not the page yet --------------------------------
+   The shell is parsed and painted before app.js has read the route, so the
+   first frame showed the country's map where a governorate page belongs, and
+   the swap moved the whole level (a layout shift, not a transition). The
+   three blocks the route decides are held back until the route is painted;
+   app.js sets data-routed in the same frame as that paint, and theme-boot.js
+   sets it on a timer if the script never runs, so the page cannot stay blank.
+   visibility, not display: the blocks keep their layout, so the app measures
+   them exactly as it did before. */
+html:not([data-routed]) .map-shell,
+html:not([data-routed]) main,
+html:not([data-routed]) .foot{visibility:hidden}
