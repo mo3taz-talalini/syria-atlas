@@ -1,15 +1,18 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>٤٠٤ — سوريا</title>
-<!-- GitHub Pages serves this file for every path it does not have. Two things
-     happen here: a path that names a real route is sent to that route (so a
-     typed or shared /gov/homs opens the governorate instead of this page), and
-     anything else lands on a page of the site's own instead of GitHub's
-     English one. No library, no image, no new typeface: the paper, the ink and
-     Amiri are the site's own. -->
+<title>Page not found — Syria</title>
+<!-- GitHub Pages serves this file for every path it does not have. A path that
+     names a known route is sent to that route; anything else lands here.
+
+     The idea, from the owner's pick: a large empty photographic frame in the
+     archive's own plate proportion, and under it the caption written as an
+     archive record, with the fields that cannot be filled left empty rather
+     than invented. No 404 numeral, no broken-image or magnifier mark, no
+     library, no new image, no gradient. The paper, the ink and the two
+     typefaces are the site's own. The redirect above is unchanged. -->
 <script>
 (function(){
   /* the list is written out, not guessed from a pattern: a slug that is not in
@@ -40,125 +43,40 @@
 <style>
   @font-face{font-family:Amiri;font-style:normal;font-weight:400;font-display:swap;
     src:url(fonts/Amiri-400-arabic.woff2) format('woff2')}
-  @font-face{font-family:Amiri;font-style:normal;font-weight:700;font-display:swap;
-    src:url(fonts/Amiri-700-arabic.woff2) format('woff2')}
-  :root{--paper:#EFE8DA;--ink:#0D0C0A;--ink-2:#4C463C;--ink-muted:#6E6659;
-    --rule:#D3C9B4;--accent:#8A6A2C}
+  @font-face{font-family:Plex;font-style:normal;font-weight:400;font-display:swap;
+    src:url(fonts/IBMPlexSansArabic-400-latin.woff2) format('woff2')}
+  :root{--paper:#EFE8DA;--surface:#E8E0CF;--ink:#0D0C0A;--ink-2:#4C463C;
+    --ink-muted:#6E6659;--rule:#D3C9B4}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink)}
-  body{font-family:Amiri,'Amiri Fallback',serif;display:flex;flex-direction:column;
-    align-items:center;padding:22px 18px 16px;gap:2px}
-  .head{text-align:center;max-width:34em}
-  h1{margin:0;font-size:clamp(44px,9vw,84px);font-weight:700;line-height:1}
-  p{margin:6px 0 14px;color:var(--ink-2);font-size:clamp(15px,1.6vw,18px);line-height:1.6}
-  a{display:inline-block;border:1px solid var(--rule);border-radius:999px;
-    padding:8px 22px;color:var(--ink);text-decoration:none;font-size:17px;
-    transition:border-color .16s ease}
-  a:hover{border-color:var(--ink-2)}
+  html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+  body{font-family:Plex,system-ui,sans-serif;display:flex;justify-content:center;
+    align-items:center;padding:44px 22px}
+  main{width:100%;max-width:430px}
+  /* the plate: the proportion the archive's own tall plates are cut to, 4:5,
+     outlined in the rule colour and left empty */
+  .plate{aspect-ratio:4/5;background:var(--surface);border:1px solid var(--rule)}
+  /* the caption, written as a record: two fields, each one honestly empty */
+  dl{margin:22px 0 0;border-top:1px solid var(--rule)}
+  dl div{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid var(--rule)}
+  dt{width:86px;flex:none;color:var(--ink-muted);font-size:12px;letter-spacing:.02em;
+    text-transform:uppercase;line-height:1.6}
+  dd{margin:0;color:var(--ink-2);font-size:13px;line-height:1.6}
+  p{margin:20px 0 0;font-family:Amiri,serif;font-size:22px;line-height:1.4;color:var(--ink)}
+  a{display:inline-block;margin-top:20px;color:var(--ink);font-size:14px;
+    text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+  a:hover{border-bottom-color:var(--ink-2)}
   a:focus-visible{outline:2px solid var(--ink-2);outline-offset:3px}
-  #m{position:relative;flex:1;width:min(100%,780px);min-height:240px;margin-top:6px;
-    overflow:hidden;cursor:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-  .w{position:absolute;display:flex;align-items:center;justify-content:center;
-    line-height:1;font-weight:700;color:var(--ink-2);opacity:.72;
-    user-select:none;-webkit-user-select:none;pointer-events:none}
-  .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);
-    transform:translate(-50%,-50%);pointer-events:none;will-change:left,top}
-  @media (prefers-reduced-motion:reduce){.dot{will-change:auto}}
 </style>
 </head>
 <body>
-<div class="head">
-  <h1>٤٠٤</h1>
-  <p>هذا المسار لا يؤدي إلى صفحة في الأرشيف.</p>
-  <a href="/syria-atlas/#/">إلى الخريطة</a>
-</div>
-<div id="m" aria-hidden="true"></div>
-<script>
-(function(){
-  var m=document.getElementById('m'), dot=document.createElement('div'), cs=22, W=0, H=0, g=null;
-  var x=0, y=0, tx=0, ty=0, ready=false;
-  var REDUCE=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  dot.className='dot'; m.appendChild(dot);
-
-  function build(){
-    var w=m.clientWidth, h=m.clientHeight;
-    cs=w<520?16:22;
-    W=Math.floor(w/cs); H=Math.floor(h/cs);
-    if(W%2===0)W--; if(H%2===0)H--;
-    if(W<9)W=9; if(H<7)H=7;
-    g=new Uint8Array(W*H); g.fill(1);
-    /* a maze on the odd cells, walls everywhere else; the seed is fixed so the
-       page looks the same every time it is opened */
-    var seed=7, stack=[[1,1]];
-    function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
-    g[1*W+1]=0;
-    while(stack.length){
-      var c=stack[stack.length-1], cx=c[0], cy=c[1], d=[], i;
-      var step=[[2,0],[-2,0],[0,2],[0,-2]];
-      for(i=0;i<4;i++){
-        var nx=cx+step[i][0], ny=cy+step[i][1];
-        if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&g[ny*W+nx]===1)d.push(step[i]);
-      }
-      if(!d.length){stack.pop();continue;}
-      var k=d[(rnd()*d.length)|0];
-      g[(cy+k[1]/2)*W+(cx+k[0]/2)]=0;
-      g[(cy+k[1])*W+(cx+k[0])]=0;
-      stack.push([cx+k[0],cy+k[1]]);
-    }
-    /* the walls are the letters, in the order ٤ ٠ ٤ */
-    var L=['٤','٠','٤'], f=document.createDocumentFragment(), px=Math.round(cs*1.02)+'px';
-    while(m.firstChild)m.removeChild(m.firstChild);
-    for(var yy=0;yy<H;yy++)for(var xx=0;xx<W;xx++){
-      if(!g[yy*W+xx])continue;
-      var s=document.createElement('span');
-      s.className='w'; s.textContent=L[(xx+yy)%3];
-      s.style.left=(xx*cs)+'px'; s.style.top=(yy*cs)+'px';
-      s.style.fontSize=px; s.style.width=cs+'px'; s.style.height=cs+'px';
-      f.appendChild(s);
-    }
-    m.appendChild(f); m.appendChild(dot);
-    x=tx=(1.5)*cs; y=ty=(1.5)*cs; ready=true; place();
-  }
-  function wall(px,py){
-    var cx=Math.floor(px/cs), cy=Math.floor(py/cs);
-    if(cx<0||cy<0||cx>=W||cy>=H)return true;
-    return g[cy*W+cx]===1;
-  }
-  function free(px,py){
-    var r=4.5;
-    return !wall(px-r,py-r)&&!wall(px+r,py-r)&&!wall(px-r,py+r)&&!wall(px+r,py+r);
-  }
-  function place(){ dot.style.left=x+'px'; dot.style.top=y+'px'; }
-  function step(){
-    var dx=tx-x, dy=ty-y, d=Math.sqrt(dx*dx+dy*dy);
-    if(d>0.6){
-      var v=REDUCE?d:Math.min(7,d), nx=x+dx/d*v, ny=y+dy/d*v;
-      if(free(nx,ny)){x=nx;y=ny;}
-      else if(free(nx,y)){x=nx;}
-      else if(free(x,ny)){y=ny;}
-      place();
-    }
-    requestAnimationFrame(step);
-  }
-  function aim(e){
-    var r=m.getBoundingClientRect();
-    tx=Math.max(cs*0.5,Math.min(r.width-cs*0.5,e.clientX-r.left));
-    ty=Math.max(cs*0.5,Math.min(r.height-cs*0.5,e.clientY-r.top));
-  }
-  m.addEventListener('pointermove',aim);
-  m.addEventListener('pointerdown',function(e){ aim(e); if(m.setPointerCapture)m.setPointerCapture(e.pointerId); });
-  document.addEventListener('keydown',function(e){
-    var k=e.key, dx=0, dy=0;
-    if(k==='ArrowUp')dy=-1; else if(k==='ArrowDown')dy=1;
-    else if(k==='ArrowRight')dx=1; else if(k==='ArrowLeft')dx=-1; else return;
-    e.preventDefault();
-    tx=Math.max(cs*0.5,Math.min((W-0.5)*cs,tx+dx*cs));
-    ty=Math.max(cs*0.5,Math.min((H-0.5)*cs,ty+dy*cs));
-  });
-  var t=0;
-  window.addEventListener('resize',function(){ clearTimeout(t); t=setTimeout(build,180); });
-  build(); requestAnimationFrame(step);
-})();
-</script>
+<main>
+  <div class="plate" role="presentation"></div>
+  <dl>
+    <div><dt>Record</dt><dd>not assigned</dd></div>
+    <div><dt>Place</dt><dd>no value for this field in the record</dd></div>
+  </dl>
+  <p>No photograph is held for this address.</p>
+  <a href="/syria-atlas/#/">To the map</a>
+</main>
 </body>
 </html>
