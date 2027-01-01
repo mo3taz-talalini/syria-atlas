@@ -48,6 +48,9 @@
   :root{--paper:#EFE8DA;--surface:#E8E0CF;--ink:#0D0C0A;--ink-2:#4C463C;
     --ink-muted:#6E6659;--rule:#D3C9B4}
   *{box-sizing:border-box}
+  /* html carries the height, so the body's 100% is definite and the block sits
+     in the middle of the window instead of against its top */
+  html{height:100%}
   html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
   body{font-family:Plex,system-ui,sans-serif;display:flex;justify-content:center;
     align-items:center;padding:44px 22px}
