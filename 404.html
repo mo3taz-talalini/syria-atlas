@@ -3,16 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/syria-atlas/">
 <title>Page not found — Syria</title>
 <!-- GitHub Pages serves this file for every path it does not have. A path that
      names a known route is sent to that route; anything else lands here.
 
-     The idea, from the owner's pick: a large empty photographic frame in the
-     archive's own plate proportion, and under it the caption written as an
-     archive record, with the fields that cannot be filled left empty rather
-     than invented. No 404 numeral, no broken-image or magnifier mark, no
-     library, no new image, no gradient. The paper, the ink and the two
-     typefaces are the site's own. The redirect above is unchanged. -->
+     The page answers literally. It reads the address, matches the place it
+     names against the archive's own records (tolerating a doubled letter, a
+     space or a hyphen), and says what the archive holds for that place: the
+     number of photographs, one of them with the record's own caption and
+     credit. Nothing on this page is invented: the counts and the photograph
+     come from data.js, built into the table below by tools/build-404.py, and
+     the English names are the ones the site already uses. A path that names
+     nothing in the archive gets the dry version, with the real totals.
+
+     No apology, no stamp, no icon, no library, no new typeface. The paper, the
+     ink and the two fonts are the site's own. The redirect above is unchanged.
+
+     The base element is here because a wrong path can be two segments deep
+     (/gov/hamaa): without it, fonts/ and assets/ would resolve under /gov/. -->
 <script>
 (function(){
   /* the list is written out, not guessed from a pattern: a slug that is not in
@@ -45,8 +54,8 @@
     src:url(fonts/Amiri-400-arabic.woff2) format('woff2')}
   @font-face{font-family:Plex;font-style:normal;font-weight:400;font-display:swap;
     src:url(fonts/IBMPlexSansArabic-400-latin.woff2) format('woff2')}
-  :root{--paper:#EFE8DA;--surface:#E8E0CF;--ink:#0D0C0A;--ink-2:#4C463C;
-    --ink-muted:#6E6659;--rule:#D3C9B4}
+  :root{--paper:#EFE8DA;--ink:#0D0C0A;--ink-2:#4C463C;--ink-muted:#6E6659;
+    --rule:#D3C9B4}
   *{box-sizing:border-box}
   /* html carries the height, so the body's 100% is definite and the block sits
      in the middle of the window instead of against its top */
@@ -54,32 +63,137 @@
   html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
   body{font-family:Plex,system-ui,sans-serif;display:flex;justify-content:center;
     align-items:center;padding:44px 22px}
-  main{width:100%;max-width:430px}
-  /* the plate: the proportion the archive's own tall plates are cut to, 4:5,
-     outlined in the rule colour and left empty */
-  .plate{aspect-ratio:4/5;background:var(--surface);border:1px solid var(--rule)}
-  /* the caption, written as a record: two fields, each one honestly empty */
-  dl{margin:22px 0 0;border-top:1px solid var(--rule)}
-  dl div{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid var(--rule)}
-  dt{width:86px;flex:none;color:var(--ink-muted);font-size:12px;letter-spacing:.02em;
-    text-transform:uppercase;line-height:1.6}
-  dd{margin:0;color:var(--ink-2);font-size:13px;line-height:1.6}
-  p{margin:20px 0 0;font-family:Amiri,serif;font-size:22px;line-height:1.4;color:var(--ink)}
-  a{display:inline-block;margin-top:20px;color:var(--ink);font-size:14px;
-    text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+  main{width:100%;max-width:620px}
+  .lead{margin:0;font-size:19px;line-height:1.55;color:var(--ink);
+    overflow-wrap:break-word}
+  /* the photograph: one, at its own proportion, capped so a tall plate cannot
+     take the window */
+  figure{margin:30px 0 0}
+  figure img{display:block;width:auto;height:auto;max-width:100%;max-height:56vh}
+  figcaption{margin:12px 0 0;padding:0}
+  .cap{display:block;font-family:Amiri,serif;font-size:15px;line-height:1.7;
+    color:var(--ink-2)}
+  .credit{display:block;margin:6px 0 0;font-family:Amiri,serif;font-size:12px;
+    line-height:1.6;color:var(--ink-muted)}
+  .archivist{margin:28px 0 0;padding:18px 0 0;font-size:15px;line-height:1.6;
+    color:var(--ink-2);border-top:1px solid var(--rule)}
+  a{display:inline-block;margin-top:26px;padding-bottom:2px;font-size:14px;
+    color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
   a:hover{border-bottom-color:var(--ink-2)}
   a:focus-visible{outline:2px solid var(--ink-2);outline-offset:3px}
+  [hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-  <div class="plate" role="presentation"></div>
-  <dl>
-    <div><dt>Record</dt><dd>not assigned</dd></div>
-    <div><dt>Place</dt><dd>no value for this field in the record</dd></div>
-  </dl>
-  <p>No photograph is held for this address.</p>
+  <p class="lead" id="lead">You asked for this address. The archive holds
+    14 governorates, 4 cities and 4 landmarks. The request is not one of them.</p>
+  <figure id="fig" hidden>
+    <img id="img" alt="" width="1" height="1">
+    <figcaption>
+      <span class="cap" id="cap" lang="ar" dir="rtl"></span>
+      <span class="credit" id="cred" lang="ar" dir="rtl"></span>
+    </figcaption>
+  </figure>
+  <p class="archivist" id="arch" hidden>The archivist checked the index, the
+    second drawer, and asked the guard. The page is not here. He has gone to
+    make tea. The photographs are.</p>
   <a href="/syria-atlas/#/">To the map</a>
 </main>
+<script>
+/* the table: one row per place the archive knows, keyed by its site id, built
+   from data.js by tools/build-404.py. n = English name, l = level, c = number
+   of photographs held for that place, f/w/h = one of them, cap/cr = its own
+   caption and credit. */
+var ATLAS_404 = {"gov:damascus":{"i":"damascus","n":"Damascus","l":"g","c":1,"f":"damascus_city-1600.webp","w":1600,"h":1200,"cap":"مدينة دمشق من سفح جبل قاسيون","cr":"التصوير: ZCU | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"gov:rif-dimashq":{"i":"rif-dimashq","n":"Rif Dimashq","l":"g","c":2,"f":"rif_dimashq_barada_bell-731.webp","w":731,"h":938,"cap":"عبور جسر حجري قديم على النهر في الوادي.","cr":"التصوير: جرترود بيل | المجموعة: أرشيف جرترود بيل | المستودع الرقمي: مكتبة جامعة نيوكاسل | الترخيص: CC BY-SA 4.0"},"gov:quneitra":{"i":"quneitra","n":"Quneitra","l":"g","c":2,"f":"quneitra_matson-1400.webp","w":1400,"h":1967,"cap":"قرية القنيطرة قرب حرمون، على طريق الجليل-دمشق.","cr":"التصوير: المستعمرة الأميركية، القدس | المجموعة: مجموعة ج. إريك وإديث ماتسون للصور | المستودع الرقمي: مكتبة الكونغرس، واشنطن | الترخيص: لا تُعرف قيود على النشر"},"gov:daraa":{"i":"daraa","n":"Daraa","l":"g","c":5,"f":"cavea-0510-tile.webp","w":1400,"h":932,"cap":"صورة توثّق المدرّج (Cavea) في المسرح الروماني ببصرى.","cr":"التصوير: Dosseman | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"gov:suwayda":{"i":"suwayda","n":"As-Suwayda","l":"g","c":2,"f":"suwayda_matson-1024.webp","w":1024,"h":712,"cap":"قنوات: رجال ونساء من الدروز.","cr":"التصوير: المستعمرة الأميركية، القدس | المجموعة: مجموعة ج. إريك وإديث ماتسون للصور | المستودع الرقمي: مكتبة الكونغرس، واشنطن | الترخيص: لا تُعرف قيود على النشر"},"gov:homs":{"i":"homs","n":"Homs","l":"g","c":3,"f":"krak_khabbaz-wide-1600.webp","w":1600,"h":900,"cap":"قلعة الحصن على حافتها الصخرية من السهل المقابل: الأبراج الدائرية والأسوار، والمرج المزهر في المقدمة، وجبال الساحل في الخلف.","cr":"التصوير: Bassel Khabbaz | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"gov:hama":{"i":"hama","n":"Hama","l":"g","c":3,"f":"hama_norias-1600.webp","w":1600,"h":900,"cap":"نواعير حماة على نهر العاصي: الناعورة الكبرى في وسط الإطار، وناعورة أخرى عند الحافة اليمنى، والرصيف الحجري والجسر فوق النهر.","cr":"التصوير: Abdullah Fetnah | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"gov:tartus":{"i":"tartus","n":"Tartus","l":"g","c":1,"f":"arwad-1600.webp","w":1600,"h":1066,"cap":"واجهة مرفأ أرواد والقوارب الراسية عند الرصيف","cr":"التصوير: Dosseman | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"gov:latakia":{"i":"latakia","n":"Latakia","l":"g","c":17,"f":"latakia_coast-1600.webp","w":1600,"h":960,"cap":"الشاطئ الصخري في اللاذقية ومصطباته الساحلية.","cr":"التصوير: Ahmad Ahmad | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"gov:idlib":{"i":"idlib","n":"Idlib","l":"g","c":2,"f":"idlib_serjilla_bell-950.webp","w":950,"h":741,"cap":"سرجيلا: منظر عام للحمّامات والأندرون.","cr":"التصوير: جرترود بيل | المجموعة: أرشيف جرترود بيل | المستودع الرقمي: مكتبة جامعة نيوكاسل | الترخيص: CC BY-SA 4.0"},"gov:aleppo":{"i":"aleppo","n":"Aleppo","l":"g","c":14,"f":"bridge-tile.webp","w":1400,"h":1050,"cap":"الجسر الحجري المؤدي إلى المدخل الرئيسي لقلعة حلب؛ من عناصر مجمّع المدخل الدفاعي.","cr":"التصوير: Bernard Gagnon | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"gov:raqqa":{"i":"raqqa","n":"Raqqa","l":"g","c":2,"f":"raqqa_bell-726.webp","w":726,"h":608,"cap":"بوابة بغداد: باب من الطوب في الزاوية الجنوبية الشرقية، بكوى وزخارف هندسية بارزة على الواجهة.","cr":"التصوير: جرترود بيل | المجموعة: أرشيف جرترود بيل | المستودع الرقمي: مكتبة جامعة نيوكاسل | الترخيص: CC BY-SA 4.0"},"gov:deir-ez-zor":{"i":"deir-ez-zor","n":"Deir ez-Zor","l":"g","c":2,"f":"deir_busayrah_bell-940.webp","w":940,"h":831,"cap":"البصيرة (قرقيسيوم) على الخابور: منظر للنهر ونواعير الماء.","cr":"التصوير: جرترود بيل | المجموعة: أرشيف جرترود بيل | المستودع الرقمي: مكتبة جامعة نيوكاسل | الترخيص: CC BY-SA 4.0"},"gov:hasakah":{"i":"hasakah","n":"Al-Hasakah","l":"g","c":1,"f":"hasakah_sukkara-1600.webp","w":1600,"h":1066,"cap":"قلعة سُكّارة وبقايا التحصينات الحجرية فوق التل","cr":"التصوير: Zoeperkoe | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"city:aleppo":{"i":"aleppo","n":"City of Aleppo","l":"c","c":12,"f":"bridge-tile.webp","w":1400,"h":1050,"cap":"الجسر الحجري المؤدي إلى المدخل الرئيسي لقلعة حلب؛ من عناصر مجمّع المدخل الدفاعي.","cr":"التصوير: Bernard Gagnon | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"landmark:aleppo-citadel":{"i":"aleppo-citadel","n":"Citadel of Aleppo","l":"l","c":12,"f":"bridge-tile.webp","w":1400,"h":1050,"cap":"الجسر الحجري المؤدي إلى المدخل الرئيسي لقلعة حلب؛ من عناصر مجمّع المدخل الدفاعي.","cr":"التصوير: Bernard Gagnon | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"city:bosra":{"i":"bosra","n":"Bosra","l":"c","c":3,"f":"cavea-0510-tile.webp","w":1400,"h":932,"cap":"صورة توثّق المدرّج (Cavea) في المسرح الروماني ببصرى.","cr":"التصوير: Dosseman | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"landmark:bosra-theatre":{"i":"bosra-theatre","n":"Roman Theatre of Bosra","l":"l","c":3,"f":"cavea-0510-tile.webp","w":1400,"h":932,"cap":"صورة توثّق المدرّج (Cavea) في المسرح الروماني ببصرى.","cr":"التصوير: Dosseman | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"city:latakia":{"i":"latakia","n":"City of Latakia","l":"c","c":2,"f":"latakia-roundabout-2017-tile.webp","w":1280,"h":720,"cap":"دوار الزراعة في اللاذقية، وفي الخلفية فندق الألما، 2017.","cr":"التصوير: Jadd Haidar | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 4.0"},"city:jableh":{"i":"jableh","n":"Jableh","l":"c","c":2,"f":"jableh-harbour-2007-tile.webp","w":1280,"h":960,"cap":"ميناء جبلة وقوارب الصيد فيه، 2007.","cr":"التصوير: فادي شاهين | المستودع الرقمي: Wikimedia Commons | الترخيص: Public domain"},"landmark:ugarit":{"i":"ugarit","n":"Ugarit","l":"l","c":4,"f":"ugarit-general-1987-tile.webp","w":1400,"h":757,"cap":"بقايا أبنية الموقع الحجرية، 1987.","cr":"التصوير: Ziegler175 | المستودع الرقمي: Wikimedia Commons | الترخيص: CC BY-SA 3.0"},"landmark:qalat-salah-ed-din":{"i":"qalat-salah-ed-din","n":"Citadel of Salah al-Din","l":"l","c":7,"f":"qalat-matson-1934-tile.webp","w":1400,"h":1040,"cap":"القلعة على رأس صخري تحيط به الوديان؛ صورة من مجموعة ماتسون، بين 1934 و1939.","cr":"التصوير: غير معروف | المجموعة: Matson (G. Eric and Edith) Photograph Collection | المستودع الرقمي: Library of Congress | الترخيص: Public domain"}};
+var ATLAS_404_TOTALS = {"g":14,"c":4,"l":4};
+(function(){
+  var B = '/syria-atlas';
+  var LEAD = document.getElementById('lead');
+  var FIG = document.getElementById('fig');
+  var ARCH = document.getElementById('arch');
+  var LV = {gov:'g', city:'c', landmark:'l', index:'g'};
+
+  /* a doubled letter, a space, a hyphen, an accent of the keyboard rather than
+     of the name: all of them are the same request. Everything but the letters
+     is dropped, then runs of one letter collapse to one. */
+  function key(s){
+    return String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1');
+  }
+
+  /* what the address asks for: an optional level prefix, then a name */
+  function shown(){
+    var p = location.pathname;
+    if (p.indexOf(B) === 0) p = p.slice(B.length);
+    return p || '/';
+  }
+
+  function asked(){
+    var p = location.pathname;
+    if (p.indexOf(B) === 0) p = p.slice(B.length);
+    var parts = p.replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
+    if (!parts.length) return {name:'', level:null};
+    var head = parts[0].toLowerCase();
+    var rest = (parts.length > 1 && LV[head]) ? parts.slice(1) : parts;
+    var name = rest.join('-');
+    try { name = decodeURIComponent(name); } catch (e) {}
+    return {name: name, level: (parts.length > 1 && LV[head]) ? LV[head] : null};
+  }
+
+  /* the place the name matches: the level the address asked for first, then
+     any other level that carries the same name */
+  function find(name, level){
+    var k = key(name), fallback = null, id;
+    if (!k) return null;
+    for (id in ATLAS_404){
+      if (!Object.prototype.hasOwnProperty.call(ATLAS_404, id)) continue;
+      var row = ATLAS_404[id];
+      if (key(row.i) !== k && key(row.n) !== k) continue;
+      if (level && row.l === level) return row;
+      if (!fallback) fallback = row;
+    }
+    return fallback;
+  }
+
+  /* the count is the archive's, the sentence is the page's: one photograph is
+     not "none of them" */
+  function sentence(count, subject){
+    if (!count) return 'The archive holds no photographs of ' + subject + '.';
+    return 'The archive holds ' + count + ' photograph' + (count === 1 ? '' : 's') +
+      ' of ' + subject + '.';
+  }
+
+  function main(){
+    var q = asked(), r = find(q.name, q.level), path = shown();
+    if (r){
+      var subject = /^(City|Citadel|Roman Theatre) of /.test(r.n) ? 'the ' + r.n : r.n;
+      /* the address as the visitor wrote it, with the doubled letter, the
+         space or the hyphen still in it, before the page corrects it */
+      LEAD.textContent = 'You asked for ' + path + '. ' +
+        'The archive has no page about ' + subject + '. ' + sentence(r.c, subject);
+      document.title = r.n + ' — page not found — Syria';
+      if (r.f){
+        var img = document.getElementById('img');
+        img.alt = r.cap;
+        if (r.w && r.h){ img.width = r.w; img.height = r.h; }
+        img.src = 'assets/' + r.f;
+        var cap = document.getElementById('cap');
+        cap.textContent = r.cap;
+        var cr = document.getElementById('cred');
+        cr.textContent = r.cr;
+        if (!r.cr) cr.hidden = true;
+        FIG.hidden = false;
+      }
+      ARCH.hidden = false;
+    } else {
+      LEAD.textContent = 'You asked for ' + path + '. ' +
+        'The archive holds ' + ATLAS_404_TOTALS.g + ' governorates, ' +
+        ATLAS_404_TOTALS.c + ' cities and ' + ATLAS_404_TOTALS.l + ' landmarks. ' +
+        'The request is not one of them.';
+    }
+  }
+  main();
+})();
+</script>
 </body>
 </html>
