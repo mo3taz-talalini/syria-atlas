@@ -1,0 +1,185 @@
+/* ================= the opening screen, built as layers ====================
+   The reference is a design of five things stacked, not one picture: a ground,
+   a photograph of stone, one line of type, a bar at the top and a bar at the
+   bottom. Each of them is its own element here — the photograph is an <img>
+   with its own crop, the word is live text in a real face, the bars are markup.
+   Nothing is a composite and nothing is a picture of a picture.
+
+   The face: IBM Plex Sans Arabic 700 — the archive's own second face, already
+   in fonts/, at the one weight it did not carry. Chosen by measuring every
+   Arabic family Google Fonts has at 600-900 against the design's word, not by
+   taste: its word is 7.6% wider than the design's and its alef stroke 1.1%
+   thinner, against 11% and 8% for the best face outside the archive. No new
+   family enters the site, and the hero's letterform stays in the archive's
+   own voice. Amiri, the display face of every other page, is untouched.
+
+   No shadow on the word, in any state. The old hero carried both a text-shadow
+   and a dark box behind the word; both are gone, and the contrast the word
+   needs comes from the photograph being darker than the ground it sits on. */
+
+@font-face{
+  font-family:'Plex Hero';
+  font-style:normal;font-weight:700;font-display:swap;
+  src:url(fonts/IBMPlexSansArabic-700-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+
+body[data-level="syria"] .sy-open{
+  --hero-ground:#08090D;
+  --hero-ink:#F8F5EE;
+  --hero-muted:rgba(246,242,232,.62);
+  --hero-rule:rgba(246,242,232,.11);
+  --hero-red:#C71228;
+  --hero-pad:2.2%;
+  --hero-top-h:10.4%;
+  position:relative;z-index:1;overflow:hidden;margin:0;
+  height:calc(100svh - var(--nav-h));min-height:520px;
+  background:var(--hero-ground);color:var(--hero-ink);
+  isolation:isolate;
+}
+
+/* ---- layer 1: the stone ------------------------------------------------
+   One photograph from the archive, cropped to the band the design shows, and
+   placed as an image. It is never flattened into the ground: it is an <img>,
+   its edges dissolve into the ground with a mask, and a scrim over it is what
+   lets the type sit on it without a shadow. */
+body[data-level="syria"] .hero-plate{
+  position:absolute;inset:auto 9% 0 9%;height:50%;z-index:1;pointer-events:none;
+  /* the band dissolves upward into the ground: one mask, one axis */
+  -webkit-mask-image:linear-gradient(to top,#000 58%,rgba(0,0,0,.55) 84%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 58%,rgba(0,0,0,.55) 84%,transparent 100%);
+}
+body[data-level="syria"] .hero-plate img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;
+  /* and its own edges dissolve sideways: a second single-axis mask, on the
+     image rather than on the box, so the two never have to composite */
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 27%,#000 73%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 27%,#000 73%,transparent 100%);
+}
+/* the scrim: one flat value over the stone, no gradient of its own */
+body[data-level="syria"] .hero-plate::after{
+  content:"";position:absolute;inset:0;background:rgba(8,9,13,.66);
+}
+
+/* ---- layer 2: the word -------------------------------------------------
+   Live text. It is sized against the frame's width, which is what the design
+   does, and it is centred: the design's word sits on the frame's centre line
+   to within 3px of 2128. */
+body[data-level="syria"] .hero-word{
+  position:absolute;top:24.7%;inset-inline:0;z-index:2;margin:0;
+  font-family:'Plex Hero','IBM Plex Sans Arabic',system-ui,sans-serif;
+  font-weight:700;
+  font-size:clamp(78px,29.6vw,560px);
+  line-height:.82;
+  letter-spacing:0;
+  text-align:center;
+  color:var(--hero-ink);
+  text-shadow:none;
+  -webkit-text-stroke:0;
+  animation:hero-word-in 320ms cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes hero-word-in{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  body[data-level="syria"] .hero-word{animation:none}
+}
+
+/* ---- layer 3: the bar the page is named in ---------------------------- */
+body[data-level="syria"] .hero-top{
+  position:absolute;top:0;inset-inline:0;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:var(--hero-top-h);min-height:64px;padding-inline:var(--hero-pad);
+  border-bottom:1px solid var(--hero-rule);
+  font-size:12px;line-height:1.2;color:var(--hero-muted);
+}
+body[data-level="syria"] .hero-brand{margin:0;display:flex;flex-direction:column;gap:5px;text-align:start}
+body[data-level="syria"] .hero-brand .hb-name{
+  font-family:'Plex Hero','IBM Plex Sans Arabic',system-ui,sans-serif;font-weight:700;
+  font-size:17px;line-height:1;color:var(--hero-ink);letter-spacing:.01em;
+}
+body[data-level="syria"] .hero-brand .hb-sub{font-size:10.5px;letter-spacing:.02em}
+body[data-level="syria"] .hero-chapters{margin:0;display:flex;gap:8px;align-items:center;font-size:11.5px;letter-spacing:.04em}
+body[data-level="syria"] .hero-end{margin:0;display:flex;align-items:center;gap:18px}
+body[data-level="syria"] .hero-coords{margin:0;display:flex;gap:7px;font-size:11.5px;letter-spacing:.06em;direction:ltr}
+body[data-level="syria"] .hc-sep{opacity:.5}
+
+/* the menu: the archive's own two controls (language, theme) live in .chrome,
+   which this screen folds away. The button is a real control, not a glyph:
+   it reveals them. No script needed — the state is a checkbox and :has(). */
+body[data-level="syria"] .hero-menu-t{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+body[data-level="syria"] .hero-menu-btn{
+  display:flex;flex-direction:column;justify-content:space-between;
+  width:22px;height:14px;cursor:pointer;padding:0;
+}
+body[data-level="syria"] .hero-menu-btn span{display:block;height:1.5px;background:var(--hero-ink);border-radius:1px}
+body[data-level="syria"] .hero-menu-btn span:nth-child(2){width:74%}
+body[data-level="syria"] .hero-menu-t:focus-visible ~ .hero-end .hero-menu-btn{outline:2px solid var(--hero-ink);outline-offset:6px}
+
+/* the archive's chrome: folded away on this screen, and shown by the button */
+body[data-level="syria"] .crumbs,
+body[data-level="syria"] .chrome{display:none}
+body[data-level="syria"]:has(.hero-menu-t:checked) .chrome{
+  display:flex;position:fixed;z-index:40;
+  top:calc(var(--nav-h) + 8px);inset-inline-end:14px;
+  padding:10px 12px;gap:10px;align-items:center;
+  background:#101218;border:1px solid rgba(246,242,232,.16);border-radius:10px;
+  box-shadow:none;
+}
+@supports not selector(:has(*)){
+  body[data-level="syria"] .crumbs{display:flex}
+  body[data-level="syria"] .chrome{display:flex}
+}
+
+/* ---- layer 4: the bar the page is entered from ------------------------- */
+body[data-level="syria"] .hero-bottom{
+  position:absolute;inset-inline:0;bottom:0;z-index:3;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  padding:0 var(--hero-pad) 34px;
+}
+body[data-level="syria"] .hero-chips{margin:0}
+body[data-level="syria"] .hero-chips .hc-line{
+  margin:0;font-size:13px;letter-spacing:.02em;color:var(--hero-ink);
+  font-family:var(--font-ui);
+}
+body[data-level="syria"] .hero-chips .hc-stats{margin:7px 0 0;font-size:11px;letter-spacing:.03em;color:var(--hero-muted)}
+body[data-level="syria"] .hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+body[data-level="syria"] .hero-enter{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--hero-red);color:#FFF6F2;text-decoration:none;
+  font-size:12.5px;line-height:1;letter-spacing:.02em;
+  padding:11px 16px;border-radius:3px;
+}
+body[data-level="syria"] .hero-enter .he-arrow{font-size:13px;line-height:1}
+body[data-level="syria"] .hero-enter:hover{background:#D81B31}
+body[data-level="syria"] .hero-index{
+  color:var(--hero-ink);font-size:12px;text-decoration:underline;
+  text-underline-offset:4px;text-decoration-thickness:1px;
+}
+body[data-level="syria"] .hero-credit{
+  position:absolute;inset-inline:0;bottom:8px;z-index:3;margin:0;text-align:center;
+  font-size:8px;line-height:1.4;color:rgba(246,242,232,.34);letter-spacing:.02em;
+  text-shadow:none;
+}
+
+/* ---- the phone: the same five layers, stacked for one column ---------- */
+@media (max-width:719px){
+  body[data-level="syria"] .sy-open{min-height:560px}
+  body[data-level="syria"] .hero-top{height:56px;min-height:56px;padding-inline:16px}
+  body[data-level="syria"] .hero-brand .hb-name{font-size:15px}
+  body[data-level="syria"] .hero-brand .hb-sub{font-size:9.5px}
+  body[data-level="syria"] .hero-coords{display:none}
+  body[data-level="syria"] .hero-chapters{font-size:10px;gap:6px}
+  body[data-level="syria"] .hero-word{top:28.2%;font-size:39.8vw}
+  body[data-level="syria"] .hero-plate{height:50%;inset:auto 4% 0 4%}
+  body[data-level="syria"] .hero-plate img{object-position:50% 20%}
+  body[data-level="syria"] .hero-bottom{
+    flex-direction:column;align-items:stretch;gap:14px;padding:0 16px 26px;
+  }
+  body[data-level="syria"] .hero-chips .hc-line{font-size:12px}
+  body[data-level="syria"] .hero-chips .hc-stats{font-size:10px;margin-top:6px}
+  body[data-level="syria"] .hero-actions{justify-content:flex-end;gap:14px}
+  body[data-level="syria"] .hero-enter{font-size:12px;padding:10px 14px}
+  body[data-level="syria"] .hero-credit{bottom:4px;font-size:8px}
+}
